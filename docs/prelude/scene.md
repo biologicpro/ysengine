@@ -162,7 +162,8 @@ tilemap`, `smoothing`, `drag`, `zoom`, `snap`, `shake`, ...). The
 - **Bodies** are added at the entity's `pos` and `rot` with the `body` map as
   the `phys-add` options. `scale` does not resize bodies; give `body` its own
   size - or set `scale-body: true` on the entity, and the body's size,
-  radius, height, points and offset are scaled by `scale` when it spawns
+  radius, height, round corner, points, flat `positions` (hull and
+  trimesh) and offset are scaled by `scale` when it spawns
   (the editor's Scale gizmo then keeps the collider on the look). Start the
   world (`phys-world`, or `scene-physics` below) before the spawn effects.
 - **Scripts.** `script: door` attaches behaviour from the game's script

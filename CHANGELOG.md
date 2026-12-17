@@ -9,6 +9,10 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- `scale-body: true` now scales a body's flat `positions` (hull and
+  trimesh colliders) and a box's `round` corner too, not only size,
+  radius, height, points and offset; face indices are unchanged.
+
 - **Fix**: a mesh pick (`{"pick" "mesh" ...}`) about a hosted game's
   mesh by its `host-asset` name now answers from that game's files, on
   the GPU and headless, instead of looking for a file named
