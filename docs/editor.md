@@ -567,9 +567,16 @@ kinematic, green for character bodies, faint for sensors. Orange dots and lines
 are the joints' anchors. Click a body to select it (the smallest collider
 under the mouse wins) and drag it to move it, empty space to deselect.
 
-- **Body** tab: the selected entity's body type, shape (box, ball, capsule,
-  poly), size or radius and height, density, friction, bounce and sensor. Add
-  body gives an entity without one a collider shaped like its look; a new
+- **Body** tab: every `phys-add` option of the selected entity's body -
+  type, shape (box, ball, capsule, poly, line), size or radius and height,
+  density, mass, friction, bounce, gravity scale, damping, sensor, CCD,
+  can-sleep, lock-rotation, one-way, **Scale body** (`scale-body`), starting
+  vel and spin, the shape's offset, angle and round corner, pack, and the 32
+  collision layers and mask as toggles (the panel scrolls; `pos` and `rot`
+  are the entity's inspector fields). Add
+  body gives an entity without one a collider shaped like its look, and
+  **Collider from look** refits an existing one the same way, keeping its
+  type and material; a new
   shape keeps the old one's size. White squares on the selected collider
   resize it: box corners (around its pos), the radius of a ball or capsule,
   the height of a capsule, each point of a poly. A look of the same size as
@@ -584,7 +591,9 @@ under the mouse wins) and drag it to move it, empty space to deselect.
   when near one. Pick a joint in the list or click one of its anchors to edit
   its kind (hinge, fixed, slider, rope, spring), anchors, whether A and B
   collide, and the slider's axis, rope or spring length, spring stiffness and
-  damping. Delete removes it. Escape stops a new joint.
+  damping, hinge and slider limits and motor (speed, target, stiffness,
+  damping, force), and break force and torque. Delete removes it. Escape
+  stops a new joint.
 
 Note that the Delete key still deletes the selected entity (and its joints)
 in this tool; delete a joint with its Delete button.
@@ -601,15 +610,17 @@ out from at most 32 of its points and a trimesh draws at most 1200
 triangle edges, sampled evenly over the mesh; the Body tab says when an
 outline is sampled, and the collider itself is never sampled), white
 squares resize the selected one, and the Body
-tab has the whole body - type, shape, size/radius/height, density, mass,
-friction, bounce, gravity scale, damping, sensor, CCD, can-sleep, lock
-rotation, one-way, the 32 collision layers and mask as toggles, and
-**Scale resizes body** (`scale-body`). **From its mesh** generates a
+tab has the whole body - every `phys-add` option, as in 2D: type, shape,
+size/radius/height, density, mass, friction, bounce, gravity scale,
+damping, sensor, CCD, can-sleep, lock rotation, one-way, starting vel
+and spin, offset, angle, round, pack, the 32 collision layers and mask
+as toggles, and **Scale resizes body** (`scale-body`). **From its mesh** generates a
 collider from the mesh itself: Box, Ball or Capsule from its bounds,
 Hull from its triangles, Trimesh as the triangles (fixed level geometry).
 The Joints tab edits 3D joints (hinge, fixed, slider, rope, spring, ball)
-with vector anchors and axis, limits, length, stiffness, damping, motor
-and break force/torque; anchors drag in the view. **Preview** runs the
+with vector anchors and axis, limits, length, stiffness, damping, the
+whole motor (speed, target, stiffness, damping, force) and break
+force/torque; anchors drag in the view. **Preview** runs the
 scene's bodies and joints in the editor's own physics world - Play,
 Pause, Step, Reset - deterministically from the scene as written; the
 scene file is never changed, and stopping clears the world.

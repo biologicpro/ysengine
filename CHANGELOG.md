@@ -9,6 +9,17 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- Editor physics tool: the 2D body inspector now edits every
+  `phys-add` option (mass, gravity scale, damping, CCD, can-sleep,
+  lock-rotation, layers/mask, scale-body, vel, spin, offset, angle,
+  round, pack), the shape menu gains `line`, **Collider from look**
+  refits a collider to its sprite/region/rect/circle/poly look, and
+  2D joints gain limits, motors and break force/torque; the 3D
+  inspector gains vel, spin, offset, angle, round, pack and the rest
+  of the joint motor. The panel scrolls, and its rows fit the column
+  (layers and mask are four rows of eight; the preview and
+  from-mesh rows no longer run off the edge).
+
 - `scale-body: true` now scales a body's flat `positions` (hull and
   trimesh colliders) and a box's `round` corner too, not only size,
   radius, height, points and offset; face indices are unchanged.

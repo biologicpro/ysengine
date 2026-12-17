@@ -315,21 +315,21 @@ defn ed-ph3-panel(ui s r):
   page =: vector(b.0 (b.1 + 40) b.2 (b.3 - 40))
   cond:
     not(s.hist): ed-ph-hint(ui "Loading..." page.0 page.1)
-    (ed-ph-tab(s) == 1): ed-ph3-joint-panel(ui s page)
-    else: ed-ph3-body-panel(ui s page)
+    else:
+      ui =: ed-ph3-preview-row(ui s page page.1)
+      rest =: vector(page.0 (page.1 + 68) page.2 (page.3 - 68))
+      =>: if((ed-ph-tab(s) == 1) ed-ph-scroll(ui s rest 820 fn([ui b] ed-ph3-joint-panel(ui s b))) ed-ph-scroll(ui s rest 1280 fn([ui b] ed-ph3-body-panel(ui s b))))
 
 defn ed-ph3-preview-row(ui s b y):
   preview =: get-in(s ["tools" "physics" "preview"])
-  ui =: ui-toggle(ui "ph3-preview" vector(b.0 y 110 28) "Preview" boolean(preview))
-  ui =: ui-button(ui "ph3-play" vector((b.0 + 118) y 70 28) if(get(preview "playing") "Pause" "Play") {"disabled" nil?(preview)})
-  ui =: ui-button(ui "ph3-step" vector((b.0 + 196) y 60 28) "Step" {"disabled" nil?(preview)})
-  ui =: ui-button(ui "ph3-reset" vector((b.0 + 264) y 64 28) "Reset" {"disabled" nil?(preview)})
+  ui =: ui-toggle(ui "ph3-preview" vector(b.0 y 88 28) "Preview" boolean(preview))
+  ui =: ui-button(ui "ph3-play" vector((b.0 + 96) y 60 28) if(get(preview "playing") "Pause" "Play") {"disabled" nil?(preview)})
+  ui =: ui-button(ui "ph3-step" vector((b.0 + 164) y 52 28) "Step" {"disabled" nil?(preview)})
+  ui =: ui-button(ui "ph3-reset" vector((b.0 + 224) y 60 28) "Reset" {"disabled" nil?(preview)})
   =>: if(preview ed-ph-hint(ui str("tick " get(preview "tick" 0) " - the scene file is not changed") b.0 (y + 32)) ui)
 
 defn ed-ph3-body-panel(ui s b):
   sel =: ed-ph3-sel(s)
-  ui =: ed-ph3-preview-row(ui s b b.1)
-  b =: vector(b.0 (b.1 + 68) b.2 (b.3 - 68))
   cond:
     nil?(sel): ed-ph-hint(ui "Click a thing in the view to edit\nits collider." b.0 b.1)
     nil?(sel.2): ed-ph3-no-body(ui s sel b)
@@ -343,9 +343,9 @@ defn ed-ph3-no-body(ui s sel b):
 defn ed-ph3-auto-row(ui s sel b):
   ui =: ed-ph-hint(ui "From its mesh:" b.0 b.1)
   kinds =: vector(vector("box" "Box") vector("ball" "Ball") vector("capsule" "Capsule") vector("hull" "Hull") vector("mesh" "Trimesh"))
-  ui =: reduce(fn([ui i] ui-button(ui str("ph3-auto-" first(nth(kinds i))) vector((b.0 + (* i 66)) (b.1 + 20) 62 28) second(nth(kinds i)))) ui range(count(kinds)))
+  ui =: reduce(fn([ui i] ui-button(ui str("ph3-auto-" first(nth(kinds i))) vector((b.0 + (* mod(i 3) 96)) (b.1 + 20 + (* quot(i 3) 34)) 92 28) second(nth(kinds i)))) ui range(count(kinds)))
   pending =: get-in(s ["tools" "physics" "auto"])
-  =>: if(pending ed-ph-hint(ui str("asking the engine about " get(pending "mesh") "...") b.0 (b.1 + 54)) ui)
+  =>: if(pending ed-ph-hint(ui str("asking the engine about " get(pending "mesh") "...") b.0 (b.1 + 92)) ui)
 
 defn ed-ph3-num(ui b x y label id v opts):
   ui-number: ed-field-label(ui label x y) id ed-row(b (/ (- y b.1) ROWH)) v opts
@@ -371,13 +371,29 @@ defn ed-ph3-body-fields(ui s sel b):
   ui =: ui-toggle(ui "ph3-sensor" vector((x + LABELW) y((n + 7)) 100 28) "Sensor" boolean(get(bd "sensor")))
   ui =: ui-toggle(ui "ph3-ccd" vector((x + LABELW + 108) y((n + 7)) 90 28) "CCD" boolean(get(bd "ccd")))
   ui =: ui-toggle(ui "ph3-sleep" vector((x + LABELW) y((n + 8)) 110 28) "Can sleep" (get(bd "can-sleep") != false))
-  ui =: ui-toggle(ui "ph3-lockrot" vector((x + LABELW + 118) y((n + 8)) 120 28) "Lock rotation" boolean(get(bd "lock-rotation")))
+  ui =: ui-toggle(ui "ph3-lockrot" vector((x + LABELW + 118) y((n + 8)) 100 28) "Lock rot" boolean(get(bd "lock-rotation")))
   ui =: ed-field-label(ui "One-way" x y((n + 9)))
   ui =: ui-dropdown(ui "ph3-oneway" ed-row(b (n + 9)) ["(none)" "up"] if((get(bd "one-way") == "up") 1 0))
   ui =: ui-toggle(ui "ph3-scale-body" vector((x + LABELW) y((n + 10)) 190 28) "Scale resizes body" boolean(get(sel.1 "scale-body")))
-  ui =: ed-ph3-layers(ui bd b x y((n + 11)))
-  ui =: ed-ph3-auto-row(ui s sel vector(b.0 y((n + 16)) b.2 80))
-  =>: ui-button(ui "ph3-remove-body" vector(x y((n + 19)) 120 28) "Remove body" {"disabled" ed-ph-prefab-body?(s sel.1)})
+  ui =: ed-ph-vec-field(ui b x y((n + 11)) "Vel" "ph3-vel" if(ed-pos3?(get(bd "vel")) get(bd "vel") [0 0 0]) {"step" 0.5 "decimals" 2 "labels" ["x" "y" "z"]})
+  ui =: ed-ph-vec-field(ui b x y((n + 12)) "Spin" "ph3-spin" if(ed-pos3?(get(bd "spin")) get(bd "spin") [0 0 0]) {"step" 0.1 "decimals" 2 "labels" ["x" "y" "z"]})
+  ui =: ed-ph-vec-field(ui b x y((n + 13)) "Offset" "ph3-offset" if(ed-pos3?(get(bd "offset")) get(bd "offset") [0 0 0]) {"step" 0.1 "decimals" 2 "labels" ["x" "y" "z"]})
+  ui =: ed-ph-vec-field(ui b x y((n + 14)) "Angle" "ph3-angle" ed-ph3-angle-vec(bd) {"step" 0.1 "decimals" 2 "labels" ["x" "y" "z"]})
+  ui =: ed-ph3-num(ui b x y((n + 15)) "Round" "ph3-round" ed-ph-num(bd "round" 0) {"step" 0.05 "min" 0 "decimals" 2})
+  ui =: ed-ph-pack-field(ui b x y((n + 16)) "ph3-pack" bd)
+  ui =: ed-ph-layers(ui bd b x y((n + 17)) "ph3")
+  after =: y((n + 17)) + 256
+  ui =: ed-ph3-auto-row(ui s sel vector(b.0 after b.2 110))
+  =>: ui-button(ui "ph3-remove-body" vector(x (after + 118) 120 28) "Remove body" {"disabled" ed-ph-prefab-body?(s sel.1)})
+
+# A shape's angle as euler [x y z] for the field: a yaw number shows as
+# [0 yaw 0]; a quaternion shows as zeros (editing writes euler back).
+defn ed-ph3-angle-vec(bd):
+  a =: get(bd "angle")
+  cond:
+    ed-pos3?(a): a
+    number?(a): vector(0 a 0)
+    else: vector(0 0 0)
 
 defn ed-ph3-size-fields(ui bd b x y):
   sh =: ed-ph-shape(bd)
@@ -390,23 +406,10 @@ defn ed-ph3-size-fields(ui bd b x y):
     some(\(_ == sh) ["hull" "mesh"]): ed-field-label(ui str(ed-ph3-wire-note(bd) " (below)") x y(3))
     else: ui-vector(ed-field-label(ui "Size" x y(3)) "ph3-size" ed-row(b 3) ed-ph3-size(bd) {"step" 0.1 "min" 0.01 "decimals" 2 "labels" ["x" "y" "z"]})
 
-# Layers and mask as 32 toggles each (two rows of 16).
-defn ed-ph3-layers(ui bd b x y0):
-  ui =: ed-ph3-layer-row(ui bd b x y0 "Layers" "layers")
-  =>: ed-ph3-layer-row(ui bd b x (y0 + 68) "Mask" "mask")
-
-defn ed-ph3-layer-row(ui bd b x y label k):
-  on =: get(bd k)
-  ui =: ed-field-label(ui label x y)
-  ui =: reduce(fn([ui i] ui-toggle(ui str("ph3-" k "-" i) vector((x + LABELW + (mod(i 16) * 20)) (y + (quot(i 16) * 30)) 19 26) str(i) (nil?(on) || boolean(some(\(_ == i) on))))) ui range(32))
-  =>: ui
-
 defn ed-ph3-joint-panel(ui s b):
   js =: ed-ph-joints(ed-doc(s))
   i =: ed-ph-sel-joint(s)
   link =: get(ed-tool-state(s) "link")
-  ui =: ed-ph3-preview-row(ui s b b.1)
-  b =: vector(b.0 (b.1 + 68) b.2 (b.3 - 68))
   items =: vec(map-indexed(\(hash-map("id" ed-ph-jid(s _2 _1) "label" ed-ph-joint-label(s _2 _1))) js))
   ui =: ui-list(ui "ph-joints" vector(b.0 b.1 b.2 130) items if(i vector(ed-ph-jid(s nth(js i) i)) vector()))
   ui =: ui-button(ui "ph-new-joint" vector(b.0 (b.1 + 138) 110 28) if(link "Cancel" "New joint"))
@@ -434,8 +437,11 @@ defn ed-ph3-joint-fields(ui j b):
   ui =: ed-ph3-num(ui b x y(9) "Damping" "ph3-jdamping" ed-ph-num(j "damping" 1) {"step" 0.1 "min" 0 "decimals" 2})
   ui =: ed-ph3-num(ui b x y(10) "Motor spd" "ph3-motor-speed" ed-ph-num(j "motor-speed" 0) {"step" 0.1 "decimals" 2})
   ui =: ed-ph3-num(ui b x y(11) "Motor tgt" "ph3-motor-target" ed-ph-num(j "motor-target" 0) {"step" 0.1 "decimals" 2})
-  ui =: ed-ph3-num(ui b x y(12) "Break F" "ph3-break-force" ed-ph-num(j "break-force" 0) {"step" 1 "min" 0 "decimals" 1})
-  =>: ed-ph3-num(ui b x y(13) "Break T" "ph3-break-torque" ed-ph-num(j "break-torque" 0) {"step" 1 "min" 0 "decimals" 1})
+  ui =: ed-ph3-num(ui b x y(12) "Motor stiff" "ph3-motor-stiffness" ed-ph-num(j "motor-stiffness" 100) {"step" 1 "min" 0 "decimals" 1})
+  ui =: ed-ph3-num(ui b x y(13) "Motor damp" "ph3-motor-damping" ed-ph-num(j "motor-damping" 1) {"step" 0.1 "min" 0 "decimals" 2})
+  ui =: ed-ph3-num(ui b x y(14) "Motor force" "ph3-motor-force" ed-ph-num(j "motor-force" 0) {"step" 1 "min" 0 "decimals" 1})
+  ui =: ed-ph3-num(ui b x y(15) "Break F" "ph3-break-force" ed-ph-num(j "break-force" 0) {"step" 1 "min" 0 "decimals" 1})
+  =>: ed-ph3-num(ui b x y(16) "Break T" "ph3-break-torque" ed-ph-num(j "break-torque" 0) {"step" 1 "min" 0 "decimals" 1})
 
 # ---- edits
 
@@ -470,26 +476,13 @@ defn ed-ph3-body-edits(s ui):
       s =: ed-ph3-field(s ui "ph3-ccd" "ccd" false id "CCD")
       s =: ed-ph3-field(s ui "ph3-sleep" "can-sleep" true id "Can sleep")
       s =: ed-ph3-field(s ui "ph3-lockrot" "lock-rotation" false id "Lock rotation")
-      =>: ed-ph3-layer-edits(s ui id)
-
-defn ed-ph3-layer-edits(s ui id):
-  reduce: partial(ed-ph3-layer-edit ui id) s ["layers" "mask"]
-
-defn ed-ph3-layer-edit(ui id s k):
-  changed =: filter(\(ui-changed?(ui str("ph3-" k "-" _))) range(32))
-  if seq(changed):
-    then:
-      bd =: ed-ph-body(s ed-entity(s.scene ed-doc(s) id))
-      on =: get(bd k)
-      on =: if(nil?(on) vec(range(32)) vec(on))
-      on =: reduce(partial(ed-ph3-layer-toggle ui k) on changed)
-      =>: ed-ph-body-set(s id hash-map(k vec(sort(on))) str("Body " k) nil)
-    else: s
-
-defn ed-ph3-layer-toggle(ui k on i):
-  if ui-value(ui str("ph3-" k "-" i) false):
-    then: vec(distinct(conj(on i)))
-    else: vec(remove(\(_ == i) on))
+      s =: ed-ph3-field(s ui "ph3-vel" "vel" [0 0 0] id "Velocity")
+      s =: ed-ph3-field(s ui "ph3-spin" "spin" [0 0 0] id "Spin")
+      s =: ed-ph3-field(s ui "ph3-offset" "offset" [0 0 0] id "Offset")
+      s =: ed-ph3-field(s ui "ph3-angle" "angle" [0 0 0] id "Angle")
+      s =: ed-ph3-field(s ui "ph3-round" "round" 0 id "Round")
+      s =: ed-ph-pack-edit(s ui "ph3-pack" id)
+      =>: ed-ph-layer-edits(s ui id "ph3")
 
 defn ed-ph3-add-body(s id):
   e =: ed-entity(s.scene ed-doc(s) id)
@@ -616,24 +609,17 @@ defn ed-ph3-joint-edits(s ui in):
       s =: ed-ph-jfield(s ui i "ph3-anchor-b" "anchor-b" [0 0 0] "Move anchor of")
       s =: ed-ph-jfield(s ui i "ph3-axis" "axis" [0 1 0] "Axis of")
       s =: ed-ph-jfield(s ui i "ph3-collide" "collide" false "Collide")
-      s =: ed-ph3-limit-edits(s ui i)
+      s =: ed-ph-limit-edits(s ui i "ph3")
       s =: ed-ph-jfield(s ui i "ph3-length" "length" 1 "Length of")
       s =: ed-ph-jfield(s ui i "ph3-stiffness" "stiffness" 100 "Stiffness of")
       s =: ed-ph-jfield(s ui i "ph3-jdamping" "damping" 1 "Damping of")
       s =: ed-ph-jfield(s ui i "ph3-motor-speed" "motor-speed" 0 "Motor of")
       s =: ed-ph-jfield(s ui i "ph3-motor-target" "motor-target" 0 "Motor of")
+      s =: ed-ph-jfield(s ui i "ph3-motor-stiffness" "motor-stiffness" 100 "Motor of")
+      s =: ed-ph-jfield(s ui i "ph3-motor-damping" "motor-damping" 1 "Motor of")
+      s =: ed-ph-jfield(s ui i "ph3-motor-force" "motor-force" 0 "Motor of")
       s =: ed-ph-jfield(s ui i "ph3-break-force" "break-force" 0 "Break force of")
       =>: ed-ph-jfield(s ui i "ph3-break-torque" "break-torque" 0 "Break torque of")
-
-defn ed-ph3-limit-edits(s ui i):
-  if (ui-changed?(ui "ph3-limit-lo") || ui-changed?(ui "ph3-limit-hi")):
-    then:
-      j =: nth(ed-ph-joints(ed-doc(s)) i)
-      limits =: get(j "limits" [0 0])
-      lo =: if(ui-changed?(ui "ph3-limit-lo") ui-value(ui "ph3-limit-lo" 0) first(limits))
-      hi =: if(ui-changed?(ui "ph3-limit-hi") ui-value(ui "ph3-limit-hi" 0) second(limits))
-      =>: ed-ph-jset(s i hash-map("limits" vector(lo hi)) "Limits of" str("ph3-limits:" i))
-    else: s
 
 defn ed-ph3-set-kind(s i kind):
   doc =: ed-doc(s)
@@ -696,6 +682,7 @@ defn ed-ph3-preview-edits(s ui in):
     else: vector(s [])
 
 defn ed-physics3d-edits(s ui in lay):
+  s =: if(ui-changed?(ui "ph-scroll") ed-ph-set(s "scroll" ui-value(ui "ph-scroll" [0 0])) s)
   s =: ed-ph3-take-picks(s in)
   s =: if(ui-changed?(ui "ph-tab") ed-ph-set(s "tab" ui-value(ui "ph-tab" 0)) s)
   auto-kind =: first(filter(\(ui-clicked?(ui str("ph3-auto-" _))) ["box" "ball" "capsule" "hull" "mesh"]))

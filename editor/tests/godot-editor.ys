@@ -74,6 +74,11 @@ doc-before =: ed-doc(s0)
 preview-on =: ed-ph3-preview-start(assoc(s0 "tool" "physics"))
 preview-off =: ed-ph3-preview-stop(preview-on.0)
 
+# The 3D inspector shows the remaining phys-add fields and joint motor.
+ph3 =: assoc(assoc(s0 "tool" "physics") "sel" "a")
+ph3-texts =: map(\(get(_ "text")) ui-view(ed-ph3-body-fields(ph3.ui ph3 ed-ph3-sel(ph3) [0, 0, 284, 1400])))
+ph3-joint-texts =: map(\(get(_ "text")) ui-view(ed-ph3-joint-fields(ph3.ui first(ed-ph-joints(ed-doc(ph3))) [0, 0, 284, 800])))
+
 # Scripts: attach fills defaults, signals parse as text, problems show.
 info =:: {"names": ["door"], "schemas": {"door": {"speed": {"type": "number", "default": 2}}}, "signals": {"door": ["opened"]}}
 with-info =: assoc(s0 "scripts-info" info)
@@ -138,4 +143,7 @@ mids =: ed-ph-midpoints(poly-body)
   expect("auto hull lands deduped points" count(get-in(ed-entity(auto-hull.scene ed-doc(auto-hull) "a") ["body" "points"])) 3)
   expect("auto hull drops the old size" get-in(ed-entity(auto-hull.scene ed-doc(auto-hull) "a") ["body" "size"]) nil)
   expect("auto trimesh drops hull points" get-in(ed-entity(auto-mesh.scene ed-doc(auto-mesh) "a") ["body" "points"]) nil)
-  expect("auto box drops trimesh geometry" get-in(ed-entity(auto-box-again.scene ed-doc(auto-box-again) "a") ["body" "positions"]) nil))
+  expect("auto box drops trimesh geometry" get-in(ed-entity(auto-box-again.scene ed-doc(auto-box-again) "a") ["body" "positions"]) nil)
+  truthy("the 3D inspector shows vel/spin/offset/angle/round/pack" fn([ok] ok) every?(fn([label] boolean(some(\(_ == label) ph3-texts))) ["Vel" "Spin" "Offset" "Angle" "Round" "Pack" "Layers" "Mask"]))
+  truthy("the 3D joint inspector shows the whole motor" fn([ok] ok) every?(fn([label] boolean(some(\(_ == label) ph3-joint-texts))) ["Motor spd" "Motor tgt" "Motor stiff" "Motor damp" "Motor force" "Break F"]))
+  expect("a yaw angle shows as euler" ed-ph3-angle-vec(hash-map("angle" 1.5)) [0 1.5 0]))
