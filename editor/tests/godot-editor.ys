@@ -84,7 +84,9 @@ problems =: ed-script-problems(assoc-in(with-info ["scripts-info" "names"] ["oth
 
 # Applying a mesh answer (the engine's pick) writes the collider.
 auto-box =: ed-ph3-apply-auto(s0 hash-map("id" "a" "kind" "box" "mesh" "cube") hash-map("bounds" bounds))
-auto-hull =: ed-ph3-apply-auto(s0 hash-map("id" "a" "kind" "hull" "mesh" "cube") hash-map("geometry" hash-map("positions" [0 0 0 1 0 0 0 1 0] "indices" [0 1 2])))
+auto-hull =: ed-ph3-apply-auto(s0 hash-map("id" "a" "kind" "hull" "mesh" "cube") hash-map("geometry" hash-map("positions" [0 0 0 1 0 0 0 1 0 0 0 0] "indices" [0 1 2])))
+auto-mesh =: ed-ph3-apply-auto(auto-hull hash-map("id" "a" "kind" "mesh" "mesh" "cube") hash-map("geometry" hash-map("positions" [0 0 0 1 0 0 0 1 0] "indices" [0 1 2])))
+auto-box-again =: ed-ph3-apply-auto(auto-mesh hash-map("id" "a" "kind" "box" "mesh" "cube") hash-map("bounds" bounds))
 
 # 2D completion: sprite collider, polygon midpoints, one-way marks.
 sprite-body =: ed-sprite-body(s0 hash-map("sprite" "hero" "w" 40 "h" 20 "pivot" [0.5 0.5]))
@@ -133,4 +135,7 @@ mids =: ed-ph-midpoints(poly-body)
   expect("polygon edges get midpoints" count(mids) 3)
   expect("midpoint handle names its edge" first(first(mids)) ["mid" 0])
   expect("auto box lands on the entity" get-in(ed-entity(auto-box.scene ed-doc(auto-box) "a") ["body" "size"]) [2 2 1])
-  expect("auto hull lands points" count(get-in(ed-entity(auto-hull.scene ed-doc(auto-hull) "a") ["body" "points"])) 3))
+  expect("auto hull lands deduped points" count(get-in(ed-entity(auto-hull.scene ed-doc(auto-hull) "a") ["body" "points"])) 3)
+  expect("auto hull drops the old size" get-in(ed-entity(auto-hull.scene ed-doc(auto-hull) "a") ["body" "size"]) nil)
+  expect("auto trimesh drops hull points" get-in(ed-entity(auto-mesh.scene ed-doc(auto-mesh) "a") ["body" "points"]) nil)
+  expect("auto box drops trimesh geometry" get-in(ed-entity(auto-box-again.scene ed-doc(auto-box-again) "a") ["body" "positions"]) nil))

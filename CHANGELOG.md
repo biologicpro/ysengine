@@ -9,6 +9,13 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- **Fix**: a mesh pick (`{"pick" "mesh" ...}`) about a hosted game's
+  mesh by its `host-asset` name now answers from that game's files, on
+  the GPU and headless, instead of looking for a file named
+  `game:crate` in the hosting game's own assets. The editor's
+  mesh auto-collider (Box/Ball/Capsule/Hull/Trimesh from its mesh)
+  works end to end on the edited game's meshes.
+
 - Editor physics tool: hull and trimesh colliders in 3D now draw their
   actual edges (the hull's faces, the mesh's triangles) instead of a
   bounding box. Large outlines are sampled for drawing only - a hull

@@ -577,7 +577,7 @@ defn ed-ph3-apply-auto(s auto ans):
     get(ans "error"): assoc(s "msg" str("mesh " get(auto "mesh") " - " get(ans "error")))
     some(\(_ == kind) ["hull" "mesh"]): ed-ph3-apply-geometry(s id kind e get(ans "geometry"))
     get(ans "bounds"):
-      body =: merge(get(e "body" {}) ed-ph3-body-from-bounds(get(ans "bounds") kind get(e "scale" 1)))
+      body =: merge(apply(dissoc (get(e "body") || {}) ED-PH-DIMS) ed-ph3-body-from-bounds(get(ans "bounds") kind get(e "scale" 1)))
       =>: ed-edit(s ed-set(s.scene ed-doc(s) id "body" body) str("Collider from mesh " id) nil)
     else: assoc(s "msg" str("the engine said nothing about mesh " get(auto "mesh")))
 
@@ -590,12 +590,12 @@ defn ed-ph3-apply-geometry(s id kind e geo):
   cond:
     not(seq(pos)): assoc(s "msg" "the mesh gave no triangles")
     (kind == "mesh"):
-      body =: merge(get(e "body" {}) hash-map("shape" "mesh" "type" "fixed" "positions" ed-tidy(scaled) "indices" idx))
+      body =: merge(apply(dissoc (get(e "body") || {}) ED-PH-DIMS) hash-map("shape" "mesh" "type" "fixed" "positions" ed-tidy(scaled) "indices" idx))
       s =: ed-edit(s ed-set(s.scene ed-doc(s) id "body" body) str("Trimesh collider " id) nil)
       =>: assoc(s "msg" "trimesh colliders are for fixed level geometry; a moving body wants Hull")
     else:
-      pts =: mapv(\(ed-tidy(ed-ph3-tri-point(scaled _))) range(quot(count(scaled) 3)))
-      body =: merge(get(e "body" {}) hash-map("shape" "hull" "points" pts))
+      pts =: vec(distinct(mapv(\(ed-tidy(ed-ph3-tri-point(scaled _))) range(quot(count(scaled) 3)))))
+      body =: merge(apply(dissoc (get(e "body") || {}) ED-PH-DIMS) hash-map("shape" "hull" "points" pts))
       =>: ed-edit(s ed-set(s.scene ed-doc(s) id "body" body) str("Hull collider " id) nil)
 
 defn ed-ph3-scale-coord(pos sc i): (nth(pos i) * nth(sc mod(i 3) 1))
