@@ -244,9 +244,18 @@ defn ed-ph-sel-joint(s):
 defn ed-ph-joint-index(s js id):
   first: keep-indexed(\(when((ed-ph-jid(s _2 _1) == id) _1)) js)
 
+# The preview copy's pose for an entity, or nil (59-physics3d.ys).
+defn ed-ph-preview-pose(s id): get-in(s ["tools" "physics" "preview" "poses" id])
+
+# An entity as the preview has it (its wireframe and joint anchors draw
+# there); the entity itself when the preview is off or has no pose.
+defn ed-ph-posed(s id e):
+  pose =: ed-ph-preview-pose(s id)
+  =>: if((e && pose) merge(e pose) e)
+
 # Where a joint's anchor on side ("a" or "b") is, in game units, or nil.
 defn ed-ph-anchor(s doc j side):
-  e =: ed-entity(s.scene doc get(j side))
+  e =: ed-ph-posed(s get(j side) ed-entity(s.scene doc get(j side)))
   when (e && ed-pos2?(get(e "pos"))):
     ed-ph-to-world: e ed-ph-vec(get(j str("anchor-" side)) [0 0])
 
@@ -361,8 +370,10 @@ defn ed-physics-panel(ui s r):
       page =: vector(b.0 (b.1 + 40) b.2 (b.3 - 40))
       cond:
         not(s.hist): ed-ph-hint(ui "Loading..." page.0 page.1)
-        (ed-ph-tab(s) == 1): ed-ph-scroll(ui s page 820 fn([ui b] ed-ph-joint-panel(ui s b)))
-        else: ed-ph-scroll(ui s page 1180 fn([ui b] ed-ph-body-panel(ui s b)))
+        else:
+          ui =: ed-ph3-call("preview-row" [ui s page page.1])
+          rest =: vector(page.0 (page.1 + 68) page.2 (page.3 - 68))
+          =>: if((ed-ph-tab(s) == 1) ed-ph-scroll(ui s rest 820 fn([ui b] ed-ph-joint-panel(ui s b))) ed-ph-scroll(ui s rest 1180 fn([ui b] ed-ph-body-panel(ui s b))))
 
 defn ed-ph-body-panel(ui s b):
   sel =: ed-ph-sel(s)
@@ -532,7 +543,7 @@ defn ed-ph-draw-part(to-screen k color width part):
       map(partial(ed-ph-circle-cmd to-screen k part color width) get(o "circles"))
 
 defn ed-ph-draw-entity(s r k pair):
-  e =: second(pair)
+  e =: ed-ph-posed(s first(pair) second(pair))
   b =: ed-ph-body(s e)
   if b:
     then:
@@ -570,8 +581,8 @@ defn ed-ph-draw-joint(s r doc sel-j i j):
       on? =: (i == sel-j)
       c =: str(ED-PH-JOINT if(on? "ff" "90"))
       w =: if(on? 2 1)
-      ca =: ed-from-game(s r get(ed-entity(s.scene doc get(j "a")) "pos"))
-      cb =: ed-from-game(s r get(ed-entity(s.scene doc get(j "b")) "pos"))
+      ca =: ed-from-game(s r get(ed-ph-posed(s get(j "a") ed-entity(s.scene doc get(j "a"))) "pos"))
+      cb =: ed-from-game(s r get(ed-ph-posed(s get(j "b") ed-entity(s.scene doc get(j "b"))) "pos"))
       sa =: ed-from-game(s r pa)
       sb =: ed-from-game(s r pb)
       label =: if(on? vector(hash-map("text" ed-ph-jid(s j i) "x" (sb.0 + 8) "y" (sb.1 + 6) "size" 1.5 "color" c)) vector())
@@ -846,7 +857,9 @@ defn ed-ph-edits-2d(s ui in lay):
   s =: if(ui-changed?(ui "ph-scroll") ed-ph-set(s "scroll" ui-value(ui "ph-scroll" [0 0])) s)
   s =: if(ui-changed?(ui "ph-tab") ed-ph-set(s "tab" ui-value(ui "ph-tab" 0)) s)
   s =: ed-ph-body-edits(s ui)
-  =>: vector(ed-ph-joint-edits(s ui in) [])
+  s =: ed-ph-joint-edits(s ui in)
+  p =: ed-ph3-call("preview-edits" [s ui in])
+  =>: if(p p vector(s []))
 
 # ---- the mouse in the view
 

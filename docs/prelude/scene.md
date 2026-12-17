@@ -173,7 +173,8 @@ tilemap`, `smoothing`, `drag`, `zoom`, `snap`, `shake`, ...). The
   (or `{dim: 2, gravity: [0, 900], unit: 32}`) is the scene's physics
   world; `scene-physics(file)` turns it into the `phys-world` effect,
   defaulting from the entities (an `[x y z]` pos means 3D) when the file
-  says nothing. The editor's physics preview uses the same defaults.
+  says nothing. The editor's physics preview runs the game itself in a
+  second hosted copy, so it uses the same defaults - and its scripts.
 - **Looks.** `pos` is the entity's centre and `rot`/`scale` turn and size the
   look around it. A look is one map (or a list of them) with one of:
   `rect: [w h]` (centred), `circle: r`, `poly: [[x y] ...]`,

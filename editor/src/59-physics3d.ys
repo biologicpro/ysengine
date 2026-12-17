@@ -5,10 +5,18 @@
 # auto-generated colliders from a mesh's bounds or triangles, the full
 # body inspector (material, layers and mask, CCD, sensor, damping,
 # gravity scale, lock rotation, one-way), 3D joints with anchors and
-# axes, and a physics preview that runs the scene's bodies in the
-# editor's own world (play, pause, step, reset) without touching the
-# scene file. The preview is deterministic - reset rebuilds the same
-# world from the same scene - and stopping clears it.
+# axes, and a physics preview (play, pause, step, reset) that runs the
+# scene in a second hosted copy of the game, so entity scripts -
+# spawn, update, contact and signal hooks, phys-move characters
+# included - step with the bodies, exactly as in Play but paused,
+# inputless and from the scene as written (unsaved edits included).
+# The script functions live in the game, not the editor, so this is
+# the only way they can run; the preview copy is seeded fixed and
+# stepped with host-step (no input, fixed dt), so it is deterministic
+# and Reset (a restart from the same scene) restores it exactly. Its
+# save slots are in memory (a folder game), the scene file is never
+# touched, and stopping closes the copy. Wireframes draw at the
+# preview's poses; the meshes in the view stay at their edit poses.
 
 ED-PH3-SHAPES =:: [box, ball, capsule, cylinder, cone, hull, mesh]
 ED-PH3-KINDS =:: [hinge, fixed, slider, rope, spring, ball]
@@ -269,7 +277,7 @@ defn ed-ph3-handles(s):
     else: vector()
 
 defn ed-ph3-anchor(s doc j side):
-  e =: ed-entity(s.scene doc get(j side))
+  e =: ed-ph-posed(s get(j side) ed-entity(s.scene doc get(j side)))
   when (e && ed-pos3?(get(e "pos"))):
     placed =: ed-ph3-placed(s e)
     a =: get(j str("anchor-" side) [0 0 0])
@@ -300,7 +308,7 @@ defn ed-physics3d-overlay(s r):
     then:
       pr =: ed-3d-proj(s r)
       preview =: get-in(s ["tools" "physics" "preview"])
-      bodies =: mapcat(fn([pair] ed-ph3-draw-body(s pr pair when(preview get-in(s ["physics" "bodies" first(pair)])))) ed-ph3-entries(s))
+      bodies =: mapcat(fn([pair] ed-ph3-draw-body(s pr pair when(preview get-in(preview ["poses" first(pair)])))) ed-ph3-entries(s))
       joints =: apply(concat map-indexed(partial(ed-ph3-draw-joint s pr doc ed-ph-sel-joint(s)) ed-ph-joints(doc)))
       handles =: mapcat(fn([h] when-let([p ed-3d-screen(pr get(h "at"))] ed-ph-square(p "#ffffff"))) ed-ph3-handles(s))
       =>: vec(concat(ed-3d-grid(s pr) bodies joints handles))
@@ -320,13 +328,21 @@ defn ed-ph3-panel(ui s r):
       rest =: vector(page.0 (page.1 + 68) page.2 (page.3 - 68))
       =>: if((ed-ph-tab(s) == 1) ed-ph-scroll(ui s rest 820 fn([ui b] ed-ph3-joint-panel(ui s b))) ed-ph-scroll(ui s rest 1280 fn([ui b] ed-ph3-body-panel(ui s b))))
 
+defn ed-ph3-preview-note(s preview):
+  cond:
+    nil?(preview): nil
+    get(preview "error"): str("preview error - " get(preview "error"))
+    (get(preview "doc-hash") != hash(ed-doc(s))): "scene changed - Reset previews it"
+    else: str("tick " get(preview "tick" 0) " - scripts + physics, scene unchanged")
+
 defn ed-ph3-preview-row(ui s b y):
   preview =: get-in(s ["tools" "physics" "preview"])
   ui =: ui-toggle(ui "ph3-preview" vector(b.0 y 88 28) "Preview" boolean(preview))
   ui =: ui-button(ui "ph3-play" vector((b.0 + 96) y 60 28) if(get(preview "playing") "Pause" "Play") {"disabled" nil?(preview)})
   ui =: ui-button(ui "ph3-step" vector((b.0 + 164) y 52 28) "Step" {"disabled" nil?(preview)})
   ui =: ui-button(ui "ph3-reset" vector((b.0 + 224) y 60 28) "Reset" {"disabled" nil?(preview)})
-  =>: if(preview ed-ph-hint(ui str("tick " get(preview "tick" 0) " - the scene file is not changed") b.0 (y + 32)) ui)
+  note =: ed-ph3-preview-note(s preview)
+  =>: if(note ed-ph-hint(ui note b.0 (y + 32)) ui)
 
 defn ed-ph3-body-panel(ui s b):
   sel =: ed-ph3-sel(s)
@@ -634,52 +650,105 @@ defn ed-ph3-set-kind(s i kind):
       else: hash-map()
   =>: ed-ph-jset(s i merge(extra {"kind" kind}) "Joint kind" nil)
 
-# ---- the preview
+# ---- the preview: a second hosted copy of the game (see the header)
 
-defn ed-ph3-preview-effects(s):
-  doc =: ed-doc(s)
-  file =: merge(doc {"entities" mapv(\(ed-merged(get(s "prefabs" {}) second(_))) ed-entries(s.scene doc))})
-  world =: scene-physics(file)
-  adds =: keep(partial(ed-ph3-preview-add s) ed-ph3-entries(s))
-  joints =: map(scene-impl-joint-fx ed-ph-joints(doc))
-  =>: vec(concat(vector(world) adds joints vector(phys-time(0))))
+ED-PH-PREVIEW =: "preview"
 
-defn ed-ph3-preview-add(s pair):
-  e =: second(pair)
-  b =: ed-ph-body(s e)
-  when b:
-    placed =: ed-ph3-placed(s e)
-    body =: if(get(e "scale-body") scene-impl-scale-shape(b get(e "scale" 1)) b)
-    =>: phys-add(first(pair) merge(body select-keys(placed ["pos" "rot"])))
+defn ed-ph3-preview-opts(s): merge(ed-host-opts(s) {"seed" 1})
+
+defn ed-ph3-preview-ask(): host-state(ED-PH-PREVIEW {"entities" ["entities"] "physics" ["physics"]})
+
+defn ed-ph3-preview-state(s):
+  hash-map("playing" false "tick" 0 "acc" 0 "poses" {} "waiting" true "doc-hash" hash(ed-doc(s)))
 
 defn ed-ph3-preview-start(s):
-  =>: vector(assoc-in(s ["tools" "physics" "preview"] hash-map("playing" false "tick" 0)) ed-ph3-preview-effects(s))
+  s =: assoc-in(s ["tools" "physics" "preview"] ed-ph3-preview-state(s))
+  =>: vector(s vector(host-open(ED-PH-PREVIEW "." ed-ph3-preview-opts(s)) ed-ph3-preview-ask()))
+
+defn ed-ph3-preview-reset(s):
+  if get-in(s ["tools" "physics" "preview"]):
+    then:
+      s =: assoc-in(s ["tools" "physics" "preview"] ed-ph3-preview-state(s))
+      =>: vector(s vector(host-restart(ED-PH-PREVIEW ed-ph3-preview-opts(s)) ed-ph3-preview-ask()))
+    else: ed-ph3-preview-start(s)
 
 defn ed-ph3-preview-stop(s):
-  =>: vector(assoc-in(s ["tools" "physics" "preview"] nil) vector(hash-map("physics" "clear")))
+  =>: vector(assoc-in(s ["tools" "physics" "preview"] nil) vector(host-close(ED-PH-PREVIEW)))
+
+defn ed-ph3-preview-step(s n):
+  preview =: get-in(s ["tools" "physics" "preview"])
+  preview =: merge(preview {"tick" (get(preview "tick" 0) + n) "waiting" true})
+  s =: assoc-in(s ["tools" "physics" "preview"] preview)
+  =>: vector(s vector(host-step(ED-PH-PREVIEW n) ed-ph3-preview-ask()))
+
+defn ed-ph3-pose-map(pos rot):
+  if nil?(rot): hash-map("pos" pos) hash-map("pos" pos "rot" rot)
+
+# Poses from the preview copy's answer: a body's pose where physics
+# has one, else the entity's own pos/rot (a script may move either).
+defn ed-ph3-preview-poses(ans):
+  ents =: get(ans "entities" {})
+  bodies =: get-in(ans ["physics" "bodies"] {})
+  ids =: vec(distinct(concat(keys(ents) keys(bodies))))
+  reduce: partial(ed-ph3-preview-pose ents bodies) {} ids
+
+defn ed-ph3-preview-pose(ents bodies poses id):
+  b =: get(bodies id)
+  e =: get(ents id)
+  pose =:
+    cond:
+      (b && ed-pos3?(get(b "pos"))): ed-ph3-pose-map(get(b "pos") get(b "rot"))
+      (b && number?(get(b "x"))): ed-ph3-pose-map(vector(get(b "x") get(b "y")) get(b "rot" 0))
+      (e && sequential?(get(e "pos"))): ed-ph3-pose-map(get(e "pos") get(e "rot"))
+      else: nil
+  =>: if(pose assoc(poses id pose) poses)
+
+# Take the preview copy's answer (and its error, if it stopped).
+defn ed-ph3-preview-take(s in):
+  preview =: get-in(s ["tools" "physics" "preview"])
+  if preview:
+    then:
+      ans =: host-state-of(in ED-PH-PREVIEW)
+      preview =: if(ans merge(preview {"poses" ed-ph3-preview-poses(ans) "waiting" false}) preview)
+      preview =: assoc(preview "error" host-error(in ED-PH-PREVIEW))
+      =>: assoc-in(s ["tools" "physics" "preview"] preview)
+    else: s
+
+defn ed-physics3d-preview-row(ui s b y): ed-ph3-preview-row(ui s b y)
+
+defn ed-physics3d-preview-edits(s ui in): ed-ph3-preview-edits(s ui in)
 
 defn ed-ph3-preview-edits(s ui in):
+  s =: ed-ph3-preview-take(s in)
   preview =: get-in(s ["tools" "physics" "preview"])
-  s =: phys-sync(s in)
   cond:
     (ui-changed?(ui "ph3-preview") && ui-value(ui "ph3-preview" false)): ed-ph3-preview-start(s)
     (ui-changed?(ui "ph3-preview") && not(ui-value(ui "ph3-preview" false))): ed-ph3-preview-stop(s)
     nil?(preview): vector(s [])
-    ui-clicked?(ui "ph3-reset"): ed-ph3-preview-start(s)
+    ui-clicked?(ui "ph3-reset"): ed-ph3-preview-reset(s)
     ui-clicked?(ui "ph3-play"):
-      playing =: not(get(preview "playing"))
-      st =: assoc(ed-tool-state(s) "preview" assoc(preview "playing" playing))
-      =>: vector(ed-tool-set(s st) vector(phys-time(if(playing 1 0))))
+      s =: assoc-in(s ["tools" "physics" "preview"] merge(preview {"playing" not(get(preview "playing")) "acc" 0}))
+      =>: vector(s [])
     ui-clicked?(ui "ph3-step"):
-      st =: assoc(ed-tool-state(s) "preview" merge(preview {"playing" false "pause-next" true "tick" (get(preview "tick" 0) + 1)}))
-      =>: vector(ed-tool-set(s st) vector(phys-time(1)))
-    get(preview "pause-next"):
-      st =: assoc(ed-tool-state(s) "preview" dissoc(preview "pause-next"))
-      =>: vector(ed-tool-set(s st) vector(phys-time(0)))
-    get(preview "playing"):
-      st =: assoc(ed-tool-state(s) "preview" assoc(preview "tick" (get(preview "tick" 0) + 1)))
-      =>: vector(ed-tool-set(s st) [])
+      s =: assoc-in(s ["tools" "physics" "preview"] assoc(preview "playing" false))
+      =>: ed-ph3-preview-step(s 1)
+    get(preview "playing"): ed-ph3-preview-play(s in)
     else: vector(s [])
+
+# Playing: step the preview copy at the game's own tick rate, however
+# fast the editor ticks; at most four steps a frame, the rest dropped
+# (each step is still one fixed-dt, inputless game tick).
+defn ed-ph3-preview-play(s in):
+  preview =: get-in(s ["tools" "physics" "preview"])
+  rate =: get(get(s "game-config" {}) "tick-rate" 60)
+  rate =: if((number?(rate) && (rate > 0)) rate 60)
+  acc =: get(preview "acc" 0) + get(in "dt" (/ 1 60.0))
+  steps =: min(4 long(clojure::math/floor(acc * rate)))
+  if (steps > 0):
+    then:
+      s =: assoc-in(s ["tools" "physics" "preview"] assoc(preview "acc" min((acc - (steps / rate)) (/ 4.0 rate))))
+      =>: ed-ph3-preview-step(s steps)
+    else: vector(assoc-in(s ["tools" "physics" "preview"] assoc(preview "acc" acc)) [])
 
 defn ed-physics3d-edits(s ui in lay):
   s =: if(ui-changed?(ui "ph-scroll") ed-ph-set(s "scroll" ui-value(ui "ph-scroll" [0 0])) s)
@@ -698,7 +767,7 @@ defn ed-physics-camera?(s): not(ed-3d-scene?(s))
 
 defn ed-physics-markers?(s): not(ed-3d-scene?(s))
 
-defn ed-physics-ticking?(s): boolean(get-in(s ["tools" "physics" "preview" "playing"]) || get-in(s ["tools" "physics" "auto"]))
+defn ed-physics-ticking?(s): boolean(get-in(s ["tools" "physics" "preview" "playing"]) || get-in(s ["tools" "physics" "preview" "waiting"]) || get-in(s ["tools" "physics" "auto"]))
 
 # ---- the mouse
 

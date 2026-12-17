@@ -845,26 +845,30 @@ defn ed-cmd-auto-collider(s c):
     else: ed-cmd-fail(s c "kind needs box, ball, capsule, hull or mesh")
 
 # physics-preview on/off/play/pause/step/reset: the physics tool's
-# preview as a command (3D scenes).
+# preview as a command (2D and 3D scenes; a second hosted copy of the
+# game, so its scripts run - 59-physics3d.ys).
 defn ed-cmd-physics-preview(s c):
   act =: get(c "action" "on")
   preview =: get-in(s ["tools" "physics" "preview"])
   cond:
-    not(ed-3d-scene?(s)): ed-cmd-fail(s c "the physics preview is for 3D scenes")
     (act == "on"): ed-cmd-preview-reply(ed-ph3-preview-start(s) s c)
     (act == "off"): ed-cmd-preview-reply(ed-ph3-preview-stop(s) s c)
-    (act == "reset"): ed-cmd-preview-reply(ed-ph3-preview-start(s) s c)
+    (act == "reset"): ed-cmd-preview-reply(ed-ph3-preview-reset(s) s c)
     nil?(preview): ed-cmd-fail(s c "the preview is off; action on starts it")
     (act == "play"):
-      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] assoc(preview "playing" true)) vector(phys-time(1))) s c)
+      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] merge(preview {"playing" true "acc" 0})) []) s c)
     (act == "pause"):
-      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] assoc(preview "playing" false)) vector(phys-time(0))) s c)
+      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] assoc(preview "playing" false)) []) s c)
     (act == "step"):
-      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] merge(preview {"playing" false "pause-next" true "tick" (get(preview "tick" 0) + 1)})) vector(phys-time(1))) s c)
+      s =: assoc-in(s ["tools" "physics" "preview"] assoc(preview "playing" false))
+      =>: ed-cmd-preview-reply(ed-ph3-preview-step(s 1) s c)
     else: ed-cmd-fail(s c "action needs on, off, play, pause, step or reset")
 
+# The reply carries the preview state without its poses (a pose per
+# entity is the view's business, not a command reply's).
 defn ed-cmd-preview-reply(r s c):
-  vector: r.0 vec(concat(r.1 vector(ed-cmd-reply(r.0 c hash-map("preview" get-in(r.0 ["tools" "physics" "preview"]))))))
+  preview =: get-in(r.0 ["tools" "physics" "preview"])
+  vector: r.0 vec(concat(r.1 vector(ed-cmd-reply(r.0 c hash-map("preview" when(preview dissoc(preview "poses")))))))
 
 # name -> [handler needs]: needs is nil, "scene" (a scene is open) or
 # "entity" (and "id" names one of its entities).

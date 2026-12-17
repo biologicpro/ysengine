@@ -603,6 +603,22 @@ a polygon's edge midpoints add a point when clicked (alt-click a point
 removes it), and **One-way up** marks a platform things jump through from
 below (chevrons on its top edge).
 
+**Preview** (2D and 3D) runs the scene in a second hosted copy of the
+game - Play, Pause, Step, Reset - so entity scripts run with the bodies:
+spawn, update, contact and signal hooks, and characters a script moves
+with `phys-move`, exactly as in Play but paused, with no input, a fixed
+seed and the scene as written (unsaved edits included; if the scene
+changes under it, the panel says so and Reset previews the new one).
+Stepping is one fixed-dt game tick at a time, so it is deterministic and
+Reset (a restart of the copy) restores it exactly; stopping closes the
+copy. The collider wireframes and joint anchors draw at the preview's
+poses; the sprites and meshes in the view stay at their edit poses. The
+scene file is never changed and the copy's save slots are in memory, so
+nothing is saved. Two limits: there is no input, so a script or character
+that waits for a key only moves as its script drives it; and the game
+must load the edited scene (`env.edit` names it, as scriptyard's `init`
+does) for the preview's scripts to be the edited scene's.
+
 In a **3D scene** the physics tool works in the orbit view: collider
 wireframes coloured by body type (box, ball, capsule, cylinder, cone,
 and the actual edges of a hull or trimesh - a hull's outline is worked
@@ -620,10 +636,8 @@ Hull from its triangles, Trimesh as the triangles (fixed level geometry).
 The Joints tab edits 3D joints (hinge, fixed, slider, rope, spring, ball)
 with vector anchors and axis, limits, length, stiffness, damping, the
 whole motor (speed, target, stiffness, damping, force) and break
-force/torque; anchors drag in the view. **Preview** runs the
-scene's bodies and joints in the editor's own physics world - Play,
-Pause, Step, Reset - deterministically from the scene as written; the
-scene file is never changed, and stopping clears the world.
+force/torque; anchors drag in the view. **Preview** is the same
+hosted-copy preview as in 2D, scripts included.
 
 ## Timeline
 
@@ -957,7 +971,7 @@ stderr). A `tag` in a command comes back in its reply.
 | `{cmd: scripts}` | the game's registered scripts, schemas and signals, as the editor last heard |
 | `{cmd: script-check}` | replies `problems`: unknown scripts, bad props, dangling signal connections |
 | `{cmd: auto-collider, id: crate1, kind: hull}` | generate a collider from the entity's mesh (box, ball, capsule, hull, mesh) |
-| `{cmd: physics-preview, action: step}` | the 3D physics preview: on, off, play, pause, step, reset |
+| `{cmd: physics-preview, action: step}` | the physics preview (2D and 3D, scripts included): on, off, play, pause, step, reset; replies the preview state without its poses |
 | `{cmd: preview-camera}` | the view shows what the scene camera shows at the start, as Preview camera does (so a `shot` after shows it); `home: true` goes back. Replies `view` |
 | `{cmd: save}` | write the open scene, merged with changes made to the file since (replies once it is written; an error when the same thing changed on both sides) |
 | `{cmd: lint}` | check the game's YS without running it, as the Code tool does (its unsaved text included): `problems`, each with `file`, `line`, `col`, `end`, `severity` (`error` or `warning`), `kind` (`syntax`, `unknown`, `arity`, `unused`, `shadow`, `duplicate`, `layout`), `rule` (the rule's id, such as `unknown-name`), `group` (see [docs/lint.md](lint.md)) and `msg`. `only: [main.ys]` checks only those files (`prelude.ys` checks the prelude); `layout: true` adds `layout` warnings (trailing whitespace, line ends, the final newline, and lines over `max-line: N`), as `gay lint` does; `defs: true` adds the files' definitions (`defs`: `name`, `kind`, `file`, `line`, `sig`, `doc`) |
@@ -1088,8 +1102,7 @@ any edit.
   one entity at a time (box and shift select still work for delete,
   duplicate and the tree).
 - Signal connections are edited as text; there is no visual signal
-  editor yet. The physics preview does not run scripts or character
-  movement logic - bodies and joints only.
+  editor yet.
 - Prefabs can't be renamed or deleted from the editor, and only their
   rotation, scale, colour and tags are fields (edit the rest of
   `prefabs/*.yaml` by hand; a running game picks the change up).

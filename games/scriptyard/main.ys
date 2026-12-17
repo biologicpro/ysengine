@@ -7,7 +7,7 @@
 # that opens on a signal, a switch that sends it, a crate that patrols.
 # Open it in the editor: select the door, and its script, props and
 # signal connections are in the inspector; the physics tool shows the
-# colliders and can preview the physics.
+# colliders and can preview the physics and scripts.
 #   space   press the switch (the door opens or closes)
 #   tab     the 2D platform scene and back
 
@@ -99,9 +99,17 @@ defn load-scene(s name):
   synced =: engine-split(script-sync(script-init(spawned.0)))
   =>: apply(fx synced.0 scene-physics(file) concat(spawned.1 synced.1))
 
+# The scene the editor has open (env.edit, set by the editor and by
+# its physics preview, which runs this game in a second copy), so the
+# preview's scripts are the edited scene's; the yard otherwise.
+defn edit-scene-name(env):
+  path =: str(get-in(env ["edit" "scene"] ""))
+  =>: if(clojure::string/includes?(path "platform") "platform" "yard")
+
 defn init(env):
-  s =:: {"scene-name": "yard", "doors": {}, "switches": {}, "patrol": {}, "movers": {}}
-  load-scene: merge(s hash-map("scenes" env.scenes "prefabs" env.prefabs "animations" env.animations "tilesets" env.tilesets)) "yard"
+  name =: edit-scene-name(env)
+  s =: hash-map("scene-name" name "doors" {} "switches" {} "patrol" {} "movers" {})
+  load-scene: merge(s hash-map("scenes" env.scenes "prefabs" env.prefabs "animations" env.animations "tilesets" env.tilesets)) name
 
 defn update(s in):
   s =: phys-sync(s in)

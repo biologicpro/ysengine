@@ -9,6 +9,18 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- Editor physics preview runs entity scripts: **Preview** (now in 2D
+  scenes too) opens a second hosted copy of the game with the scene as
+  written (unsaved edits included), a fixed seed and no input, and
+  steps it deterministically - spawn, update, contact and signal
+  hooks and script-driven `phys-move` characters included. Reset
+  restarts the copy, stopping closes it, wireframes and joint anchors
+  draw at its poses, and neither the scene file nor save slots are
+  touched. There is no input, so key-driven scripts only move as
+  their script drives them; the game must load the edited scene
+  (`env.edit`) for its scripts to match - scriptyard's `init` now
+  does.
+
 - Editor physics tool: the 2D body inspector now edits every
   `phys-add` option (mass, gravity scale, damping, CCD, can-sleep,
   lock-rotation, layers/mask, scale-body, vel, spin, offset, angle,

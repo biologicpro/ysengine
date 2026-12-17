@@ -13,6 +13,9 @@ crate-ans =: get(crate-ask "crate")
 crate-pos =: get-in(crate-ans ["geometry" "positions"])
 crate-idx =: get-in(crate-ans ["geometry" "indices"])
 back =: test-step(platform {"pressed" ["tab"]})
+# The editor (and its physics preview) names the edited scene in
+# env.edit; init loads that scene, so its scripts are the ones running.
+edit-platform =: engine-split(init(assoc(engine-env "seed" 7 "edit" {"scene" "scenes/platform.yaml"}))).0
 
 =>: check(
   expect("the registry is in the state for the editor" get-in(s0 ["scripts" "names"]) ["door" "mover" "patrol" "switch"])
@@ -25,6 +28,8 @@ back =: test-step(platform {"pressed" ["tab"]})
   expect("tab loads the 2D scene" platform.scene-name "platform")
   truthy("with its mover scripted" some? get-in(platform ["entities" "mover1" "script"]))
   expect("tab again returns" back.scene-name "yard")
+  expect("env.edit loads the edited scene" edit-platform.scene-name "platform")
+  truthy("with its mover scripted" some? get-in(edit-platform ["entities" "mover1" "script"]))
   expect("script-check is clean" script-check(back) [])
   truthy("crate bounds come from crate.obj" fn([b] ((abs(first(first(b)) + 0.52) < 0.001) && (abs(first(second(b)) - 0.52) < 0.001) && (second(first(b)) == -0.5))) get(crate-ans "bounds"))
   truthy("crate triangles come with it" fn([n] ((n > 0) && zero?(mod(n 3)))) count(crate-idx))

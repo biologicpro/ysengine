@@ -68,11 +68,18 @@ many-tris =: hash-map("shape" "mesh"
 mesh-big =: ed-ph3-segs(many-tris)
 mesh-big-again =: ed-ph3-segs(many-tris)
 
-# The preview builds a world from the scene without touching the doc.
-preview-fx =: ed-ph3-preview-effects(assoc(s0 "tool" "physics"))
+# The preview is a second hosted copy of the game (its scripts run
+# there), seeded fixed, stepped inputless, reset by restarting it,
+# stopped by closing it; the doc is never touched.
 doc-before =: ed-doc(s0)
 preview-on =: ed-ph3-preview-start(assoc(s0 "tool" "physics"))
-preview-off =: ed-ph3-preview-stop(preview-on.0)
+preview-fx =: preview-on.1
+preview-step =: ed-ph3-preview-step(preview-on.0 3)
+preview-ans =: hash-map("games" hash-map("preview" hash-map("state" hash-map("entities" hash-map("a" hash-map("pos" [9, 9, 9])) "physics" hash-map("bodies" hash-map("a" hash-map("pos" [1, 2, 3], "rot" [0, 0, 0, 1]) "b" hash-map("x" 4, "y" 5, "rot" 0.5)))))))
+preview-took =: ed-ph3-preview-take(preview-step.0 preview-ans)
+preview-reset =: ed-ph3-preview-reset(preview-took)
+preview-off =: ed-ph3-preview-stop(preview-reset.0)
+preview-play =: ed-ph3-preview-play(assoc-in(preview-on.0 ["tools" "physics" "preview" "playing"] true) {"dt" 0.05})
 
 # The 3D inspector shows the remaining phys-add fields and joint motor.
 ph3 =: assoc(assoc(s0 "tool" "physics") "sel" "a")
@@ -127,11 +134,20 @@ mids =: ed-ph-midpoints(poly-body)
   expect("big trimesh outline is deterministic" mesh-big mesh-big-again)
   expect("hull panel note counts points" ed-ph3-wire-note(hash-map("shape" "hull" "points" cube-pts)) "hull - 8 points")
   truthy("mesh panel note names the cap" fn([t] clojure::string/includes?(t "sampled")) ed-ph3-wire-note(many-tris))
-  expect("preview starts with a world" get(first(preview-fx) "physics") "world")
-  expect("preview adds both bodies" count(filter(\(get(_ "physics") == "add") preview-fx)) 2)
-  expect("preview adds the joint" count(filter(\(get(_ "physics") == "joint") preview-fx)) 1)
+  expect("preview opens a second copy of the game" select-keys(first(preview-fx) ["game" "id" "dir" "seed"]) {"game" "open", "id" "preview", "dir" ".", "seed" 1})
+  truthy("preview gets the unsaved scene" fn([d] boolean(d)) get-in(first(preview-fx) ["scenes" "level"]))
+  expect("preview asks for entities and physics" select-keys(second(preview-fx) ["game" "id"]) {"game" "state", "id" "preview"})
   expect("preview does not touch the doc" ed-doc(preview-on.0) doc-before)
-  expect("stopping clears the world" first(preview-off.1) {"physics" "clear"})
+  expect("stepping steps the copy inputless" select-keys(first(preview-step.1) ["game" "id" "ticks"]) {"game" "step", "id" "preview", "ticks" 3})
+  expect("and counts its ticks" get-in(preview-step.0 ["tools" "physics" "preview" "tick"]) 3)
+  expect("a body pose wins over the entity's" get-in(preview-took ["tools" "physics" "preview" "poses" "a" "pos"]) [1, 2, 3])
+  expect("a 2D body pose reads as pos" get-in(preview-took ["tools" "physics" "preview" "poses" "b" "pos"]) [4, 5])
+  expect("taking the answer stops waiting" get-in(preview-took ["tools" "physics" "preview" "waiting"]) false)
+  expect("reset restarts the copy" get(first(preview-reset.1) "game") "restart")
+  expect("reset restores tick and poses" [get-in(preview-reset.0 ["tools" "physics" "preview" "tick"]) get-in(preview-reset.0 ["tools" "physics" "preview" "poses"])] [0, {}])
+  expect("stopping closes the copy" first(preview-off.1) {"game" "close", "id" "preview"})
+  expect("and forgets the preview" get-in(preview-off.0 ["tools" "physics" "preview"]) nil)
+  expect("playing steps at the game tick rate" get(first(preview-play.1) "ticks") 3)
   expect("attach writes the script" get(ed-entity(attached.scene ed-doc(attached) "b") "script") "door")
   expect("attach fills prop defaults" get-in(ed-entity(attached.scene ed-doc(attached) "b") ["props" "speed"]) 2)
   expect("detach removes it" get(ed-entity(detached.scene ed-doc(detached) "b") "script") nil)
