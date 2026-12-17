@@ -208,11 +208,20 @@ defn ed-ph-handles(b):
       ed-ph-several?(b): vector()
       (sh == "ball"): vector(vector("radius" vector(ed-ph-num(b "radius" 8) 0)))
       (sh == "capsule"): vector(vector("radius" vector(ed-ph-capsule(b).0 0)) vector("height" vector(0 (0 - (ed-ph-height(b) / 2.0)))))
-      ed-ph-pointy?(b): map-indexed(vector ed-ph-points(b))
+      ed-ph-pointy?(b): vec(concat(map-indexed(vector ed-ph-points(b)) ed-ph-midpoints(b)))
       else: map-indexed(vector ed-ph-box-pts(b))
   =>: mapv(\(hash-map("kind" first(_) "at" ed-ph-from-part(b second(_)))) pts)
 
 # [[handle screen-point] ...] while the Body tab is showing.
+# A polygon edge's midpoint handle: clicking it adds a point there.
+defn ed-ph-midpoints(b):
+  pts =: ed-ph-points(b)
+  if (ed-ph-shape(b) == "poly"):
+    then: mapv(fn([i] vector(vector("mid" i) ed-ph-mid(nth(pts i) nth(pts mod((i + 1) count(pts)))))) range(count(pts)))
+    else: vector()
+
+defn ed-ph-mid(a b): vector(((a.0 + b.0) / 2.0) ((a.1 + b.1) / 2.0))
+
 defn ed-ph-handle-points(s r):
   sel =: ed-ph-sel(s)
   if (sel && sel.2 && (ed-ph-tab(s) == 0)):
@@ -277,15 +286,25 @@ defn ed-ph-entity-at(s r m bodies-only):
 
 defn ed-ph-hint(ui text x y): ui-label(ui text x y {"color" ED-PH-DIM "size" 13})
 
+# In a 3D scene the tool is 59-physics3d.ys (loaded after this file, so
+# reached by name): collider wireframes, resize handles, mesh colliders,
+# joints and the preview.
+defn ed-ph3-call(part args):
+  f =: ed-tool-fn("physics3d" part)
+  when f: apply(f args)
+
 defn ed-physics-panel(ui s r):
-  ui =: ui-panel(ui "ph-panel" r "Physics")
-  b =: ui-inset(ui-body(ui "ph-panel") 8)
-  ui =: ui-tabs(ui "ph-tab" vector(b.0 b.1 b.2 28) ["Body" "Joints"] ed-ph-tab(s))
-  page =: vector(b.0 (b.1 + 40) b.2 (b.3 - 40))
-  cond:
-    not(s.hist): ed-ph-hint(ui "Loading..." page.0 page.1)
-    (ed-ph-tab(s) == 1): ed-ph-joint-panel(ui s page)
-    else: ed-ph-body-panel(ui s page)
+  if ed-3d-scene?(s):
+    then: ed-ph3-call("panel" [ui s r])
+    else:
+      ui =: ui-panel(ui "ph-panel" r "Physics")
+      b =: ui-inset(ui-body(ui "ph-panel") 8)
+      ui =: ui-tabs(ui "ph-tab" vector(b.0 b.1 b.2 28) ["Body" "Joints"] ed-ph-tab(s))
+      page =: vector(b.0 (b.1 + 40) b.2 (b.3 - 40))
+      cond:
+        not(s.hist): ed-ph-hint(ui "Loading..." page.0 page.1)
+        (ed-ph-tab(s) == 1): ed-ph-joint-panel(ui s page)
+        else: ed-ph-body-panel(ui s page)
 
 defn ed-ph-body-panel(ui s b):
   sel =: ed-ph-sel(s)
@@ -331,10 +350,11 @@ defn ed-ph-body-fields(ui s sel b):
   ui =: ui-number(ui "ph-friction" ed-row(b (n + 1)) ed-ph-num(bd "friction" 0.5) {"step" 0.05 "min" 0 "decimals" 2})
   ui =: ed-field-label(ui "Bounce" x y((n + 2)))
   ui =: ui-number(ui "ph-bounce" ed-row(b (n + 2)) ed-ph-num(bd "restitution" ed-ph-num(bd "bounce" 0)) {"step" 0.05 "min" 0 "decimals" 2})
-  ui =: ui-toggle(ui "ph-sensor" vector((x + LABELW) y((n + 3)) (b.2 - LABELW) 28) "Sensor" boolean(get(bd "sensor")))
+  ui =: ui-toggle(ui "ph-sensor" vector((x + LABELW) y((n + 3)) 100 28) "Sensor" boolean(get(bd "sensor")))
+  ui =: ui-toggle(ui "ph-oneway" vector((x + LABELW + 108) y((n + 3)) 110 28) "One-way up" (get(bd "one-way") == "up"))
   ui =: ui-button(ui "ph-remove-body" vector(x y((n + 4)) 120 28) "Remove body" {"disabled" ed-ph-prefab-body?(s sel.1)})
   hint =: if(ed-ph-prefab-body?(s sel.1) str("Its prefab " get(sel.1 "prefab") " gives it a body.\n") "")
-  =>: ed-ph-hint(ui str(hint "Drag the white squares in the view\nto resize.") x (y((n + 5)) + 4))
+  =>: ed-ph-hint(ui str(hint "Drag the white squares in the view\nto resize. On a polygon, click an\nedge's small square to add a point,\nalt-click a point to remove it.") x (y((n + 5)) + 4))
 
 defn ed-ph-size-fields(ui bd b x y):
   sh =: ed-ph-shape(bd)
@@ -424,8 +444,24 @@ defn ed-ph-draw-entity(s r k pair):
       alpha =: if(sel? "ff" if(get(b "sensor") "60" "c0"))
       color =: str(get(ED-PH-COLOR ed-ph-type(b) "#9aa3b8") alpha)
       to-screen =: fn([part p] ed-from-game(s r ed-ph-to-world(e ed-ph-from-part(part p))))
-      =>: mapcat(partial(ed-ph-draw-part to-screen k color if(sel? 2 1)) ed-ph-parts(b))
+      marks =: if((get(b "one-way") == "up") ed-ph-oneway-marks(to-screen b color) vector())
+      =>: vec(concat(mapcat(partial(ed-ph-draw-part to-screen k color if(sel? 2 1)) ed-ph-parts(b)) marks))
     else: vector()
+
+# One-way platforms get three chevrons on their top edge, pointing the
+# way things pass (up through it, land on top).
+defn ed-ph-oneway-marks(to-screen b color):
+  part =: first(ed-ph-parts(b))
+  ext =: ed-ph-extent(b)
+  top =: 0 - (ext.1 / 2.0)
+  xs =: vector((0 - (ext.0 / 4.0)) 0 (ext.0 / 4.0))
+  mapcat: partial(ed-ph-oneway-chevron to-screen part top color) xs
+
+defn ed-ph-oneway-chevron(to-screen part top color cx):
+  a =: to-screen(part vector((cx - 6) (top + 2)))
+  tip =: to-screen(part vector(cx (top - 8)))
+  c =: to-screen(part vector((cx + 6) (top + 2)))
+  =>: vector(hash-map("line" vec(concat(a tip)) "color" color "width" 2) hash-map("line" vec(concat(tip c)) "color" color "width" 2))
 
 defn ed-ph-square(p color):
   vector: hash-map("rect" vector((p.0 - 4) (p.1 - 4) 8 8) "color" "#101218") hash-map("rect" vector((p.0 - 3) (p.1 - 3) 6 6) "color" color)
@@ -463,6 +499,11 @@ defn ed-ph-draw-link(s r doc):
     else: vector()
 
 defn ed-physics-overlay(s r):
+  if ed-3d-scene?(s):
+    then: ed-ph3-call("overlay" [s r])
+    else: ed-ph-overlay-2d(s r)
+
+defn ed-ph-overlay-2d(s r):
   doc =: ed-doc(s)
   if doc:
     then:
@@ -520,7 +561,19 @@ defn ed-ph-new-body(s e):
     number?(get(look "circle")): hash-map("shape" "ball" "radius" get(look "circle"))
     ed-pos2?(get(look "rect")): hash-map("shape" "box" "size" get(look "rect"))
     (sequential?(poly) && (count(poly) > 2) && every?(ed-pos2? poly)): hash-map("shape" "poly" "points" poly)
+    ed-sprite-body(s look): ed-sprite-body(s look)
     else: hash-map("shape" "box" "size" [32 32])
+
+# A box collider the size of a sprite or atlas region look, offset to
+# where the sprite is drawn (its pivot); nil when the size is unknown
+# (the atlas has not been read).
+defn ed-sprite-body(s look):
+  box =: ed-look-box(s look 1 1)
+  when (box && get(look "sprite")):
+    size =: vector((box.2 - box.0) (box.3 - box.1))
+    centre =: vector(((box.0 + box.2) / 2.0) ((box.1 + box.3) / 2.0))
+    body =: hash-map("shape" "box" "size" size)
+    =>: if((centre == [0 0]) body assoc(body "offset" centre))
 
 defn ed-ph-add-body(s id):
   e =: ed-entity(s.scene ed-doc(s) id)
@@ -578,7 +631,8 @@ defn ed-ph-body-edits(s ui):
       s =: ed-ph-field(s ui "ph-density" "density" 1 id "Density")
       s =: ed-ph-field(s ui "ph-friction" "friction" 0.5 id "Friction")
       s =: ed-ph-field(s ui "ph-bounce" "restitution" 0 id "Bounce")
-      =>: ed-ph-field(s ui "ph-sensor" "sensor" false id "Sensor")
+      s =: ed-ph-field(s ui "ph-sensor" "sensor" false id "Sensor")
+      =>: if(ui-changed?(ui "ph-oneway") ed-ph-body-set(s id hash-map("one-way" when(ui-value(ui "ph-oneway" false) "up")) "One-way" nil) s)
 
 defn ed-ph-jset(s i kvs label mkey):
   doc =: ed-doc(s)
@@ -643,6 +697,11 @@ defn ed-ph-joint-edits(s ui in):
       =>: ed-ph-jfield(s ui i "ph-damping" "damping" 1 "Damping of")
 
 defn ed-physics-edits(s ui in lay):
+  if ed-3d-scene?(s):
+    then: ed-ph3-call("edits" [s ui in lay])
+    else: ed-ph-edits-2d(s ui in lay)
+
+defn ed-ph-edits-2d(s ui in lay):
   s =: if(ui-changed?(ui "ph-tab") ed-ph-set(s "tab" ui-value(ui "ph-tab" 0)) s)
   s =: ed-ph-body-edits(s ui)
   =>: vector(ed-ph-joint-edits(s ui in) [])
@@ -720,7 +779,7 @@ defn ed-ph-link-click(s r m):
     (id == a): assoc(s "msg" "pick another body for the other end")
     else: ed-ph-make-joint(s a id ed-to-game(s r m))
 
-defn ed-ph-press(s r m):
+defn ed-ph-press(s r m alt):
   s =: assoc(s "drag" nil)
   st =: ed-tool-state(s)
   link =: get(st "link")
@@ -728,9 +787,31 @@ defn ed-ph-press(s r m):
   an =: when(not((link || h)) ed-ph-anchor-at(s r m))
   cond:
     link: ed-ph-link-click(s r m)
+    (h && alt && number?(get(first(h) "kind"))): ed-ph-delete-point(s get(first(h) "kind"))
+    (h && sequential?(get(first(h) "kind"))): ed-ph-insert-point(s r m second(get(first(h) "kind")))
     h: ed-ph-set(s "drag" hash-map("handle" first(h) "id" s.sel "from" m))
     an: ed-tool-set(s merge(st {"tab" 1 "joint" an.0 "drag" hash-map("joint" an.0 "anchor" an.1 "from" m)}))
     else: ed-ph-select(s r m)
+
+defn ed-ph-insert-point(s r m i):
+  id =: s.sel
+  e =: ed-entity(s.scene ed-doc(s) id)
+  b =: ed-ph-body(s e)
+  pts =: ed-ph-points(b)
+  mid =: ed-ph-mid(nth(pts i) nth(pts mod((i + 1) count(pts))))
+  pts2 =: vec(concat(subvec(pts 0 (i + 1)) vector(mid) subvec(pts (i + 1))))
+  s =: ed-ph-resize(s id hash-map("points" pts2) str("Add point to " id) nil)
+  h =: hash-map("kind" (i + 1) "at" ed-ph-from-part(b mid))
+  =>: ed-ph-set(s "drag" hash-map("handle" h "id" id "from" m))
+
+defn ed-ph-delete-point(s i):
+  id =: s.sel
+  e =: ed-entity(s.scene ed-doc(s) id)
+  b =: ed-ph-body(s e)
+  pts =: ed-ph-points(b)
+  if (count(pts) > 3):
+    then: ed-ph-resize(s id hash-map("points" vec(concat(subvec(pts 0 i) subvec(pts (i + 1))))) str("Remove point from " id) nil)
+    else: assoc(s "msg" "a polygon collider keeps at least three points")
 
 # A press on a body (or a marker) selects it, and dragging moves it, as in
 # the Select tool (40-view.ys).
@@ -739,6 +820,11 @@ defn ed-ph-select(s r m):
   =>: merge(s {"sel" id "drag" ed-drag-from(s id m ed-to-game(s r m)) "id-draft" nil "tags-draft" nil})
 
 defn ed-physics-view-input(s ui r in):
+  if ed-3d-scene?(s):
+    then: ed-ph3-call("view-input" [s ui r in])
+    else: ed-ph-view-input-2d(s ui r in)
+
+defn ed-ph-view-input-2d(s ui r in):
   m =: vector(get-in(in ["mouse" "x"] 0) get-in(in ["mouse" "y"] 0))
   st =: ed-tool-state(s)
   link =: get(st "link")
@@ -748,6 +834,6 @@ defn ed-physics-view-input(s ui r in):
     (s.drag && get-in(in ["mouse" "down"]) && not(get-in(in ["mouse" "pressed"]))): vector(ed-drag(s r m) [])
     (s.drag && not(get-in(in ["mouse" "down"]))): vector(ed-drag-end(s r m) [])
     not(ed-in-view?(ui r m)): vector(s [])
-    get-in(in ["mouse" "pressed"]): vector(ed-ph-press(s r m) [])
+    get-in(in ["mouse" "pressed"]): vector(ed-ph-press(s r m boolean(get-in(in ["keys" "alt"]))) [])
     (link && get(link "a")): vector(ed-ph-set(s "link" assoc(link "mouse" m)) [])
     else: vector(s [])

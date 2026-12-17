@@ -133,6 +133,7 @@
 - **`games/dominoes`**: 3D physics. A spiral of dominoes drawn as meshes straight from the
   bodies' positions and quaternions; space tips the first one, a click throws a ball, T
   stops time (every body freezes, then thaws as it was) and B rewinds the last 2 seconds.
+- **`games/scriptyard`**: the scene-editor example - 3D meshes with colliders, physics and attached YS scripts (a door, a switch, a patrolling crate), and a 2D one-way platform scene; space presses the switch, tab swaps scenes.
 - **`games/cubes`**: 3D. A glTF robot walks a yard of OBJ crates (pushed out with `box3-push`)
   collecting gems, with a drone of six meshes posed by nested 3D `group`s, a following orbit camera, a HUD label projected over the nearest gem,
   and click-to-zap picking with `cam3-ray` and `ray3-sphere`.

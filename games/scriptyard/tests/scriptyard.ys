@@ -1,0 +1,21 @@
+# Scriptyard tests: run with `gay test games/scriptyard`.
+
+s0 =: test-init(7)
+pressed =: test-step(s0 {"pressed" ["space"]})
+opened =: test-run(pressed repeat(90 {}))
+closed =: test-run(test-step(opened {"pressed" ["space"]}) repeat(90 {}))
+platform =: test-step(s0 {"pressed" ["tab"]})
+back =: test-step(platform {"pressed" ["tab"]})
+
+=>: check(
+  expect("the registry is in the state for the editor" get-in(s0 ["scripts" "names"]) ["door" "mover" "patrol" "switch"])
+  expect("the door starts closed" get-in(s0 ["doors" "door1" "open"]) false)
+  expect("space presses the switch" get-in(pressed ["switches" "switch1"]) true)
+  expect("the signal opens the door" get-in(pressed ["doors" "door1" "open"]) true)
+  truthy("the door slides up" fn([y] (y > 2.4)) get-in(opened ["entities" "door1" "pos" 1]))
+  expect("space again closes it" get-in(closed ["doors" "door1" "open"]) false)
+  truthy("and it slides back down" fn([y] (y < 1.2)) get-in(closed ["entities" "door1" "pos" 1]))
+  expect("tab loads the 2D scene" platform.scene-name "platform")
+  truthy("with its mover scripted" some? get-in(platform ["entities" "mover1" "script"]))
+  expect("tab again returns" back.scene-name "yard")
+  expect("script-check is clean" script-check(back) []))

@@ -204,7 +204,7 @@ defn ed-tree-nodes(s ids):
     else:
       ents =: ed-entries(s.scene doc)
       pm =: ed-parents(s.scene doc)
-      items =: mapcat(fn([p] cons(hash-map("id" first(p) "parent" get(pm first(p))) map(\(assoc(_ "kid" get(second(p) "prefab"))) ed-prefab-kids(s s.scene first(p) second(p))))) ents)
+      items =: mapcat(fn([p] cons(hash-map("id" first(p) "parent" get(pm first(p)) "kind" ed-tree-kind(ed-merged(get(s "prefabs" {}) second(p)))) map(\(assoc(_ "kid" get(second(p) "prefab"))) ed-prefab-kids(s s.scene first(p) second(p))))) ents)
       all =: set(map(\(get(_ "id")) items))
       by =: group-by(\(get(_ "parent")) items)
       # A root: no parent, or one not in the list; a cycle shows flat too.
@@ -214,7 +214,7 @@ defn ed-tree-nodes(s ids):
 defn ed-tree-node(by depth it):
   id =: get(it "id")
   kids =: if((depth < 64) get(by id []) [])
-  label =: if(get(it "kid") str(last(clojure::string/split(id /\//)) "  (" get(it "kid") ")") id)
+  label =: if(get(it "kid") str(last(clojure::string/split(id /\//)) "  (" get(it "kid") ")") str(id get(it "kind" "")))
   node =: hash-map("id" id "label" label)
   =>: if(seq(kids) assoc(node "children" mapv(partial(ed-tree-node by inc(depth)) remove(\(get(_ "id") == id) kids))) node)
 
@@ -260,3 +260,9 @@ defn ed-tree-rows(s ui):
 defn ed-tree-select(s ids):
   own =: mapv(\(ed-kid-owner(s _) || _) ids)
   =>: ed-list-select(s vec(distinct(own)))
+
+# The row's kind marks: 3D, a body, a script (Godot's node icons, as text).
+defn ed-tree-kind(e):
+  marks =: vector(if(ed-pos3?(get(e "pos")) "3D" nil) if(get(e "body") "body" nil) if(get(e "script") str("script:" get(e "script")) nil))
+  marks =: filter(identity marks)
+  =>: if(seq(marks) str("  [" clojure::string/join(" " marks) "]") "")

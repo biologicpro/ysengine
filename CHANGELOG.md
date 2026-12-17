@@ -9,6 +9,24 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- **Godot-style scene editing**: attach YS scripts to scene entities
+  (`script: door`, a function-group registry with spawn/update/despawn/
+  contact/input hooks, exported props with a schema, and signal
+  connections as data - [docs/prelude/script.md](docs/prelude/script.md));
+  the editor gains a Script section in the inspector (attach menu,
+  schema-driven prop controls, signal text, jump to code), a full 3D
+  gizmo (move/rotate/scale rings and cubes, local/world, snap settings,
+  hover and box select, camera fly/focus/views/ortho, mesh drop at the
+  cursor with a ghost), a 3D physics tool (collider wireframes and
+  resize handles, colliders generated from a mesh's bounds or triangles
+  - box, ball, capsule, hull, trimesh - the full body inspector with
+  layers/mask, CCD, sensor and damping, 3D joints, and a deterministic
+  in-editor physics preview that never touches the scene file), and 2D
+  completion (colliders from sprite/region bounds, polygon point
+  insert/remove, one-way platform markers). Scenes gain a top-level
+  `physics:` world (`scene-physics`) and `scale-body: true`; old scenes
+  keep working. `games/scriptyard` is the example, 3D and 2D.
+
 - **Game packages in a viewport keep their saves**: a package opened with `host-open-pack` writes its
   `save` slots to disk, in the same storage as the same package in a window or run by itself (keyed
   by signer and id), so a world keeps its progress across runs. The slots it started from come once

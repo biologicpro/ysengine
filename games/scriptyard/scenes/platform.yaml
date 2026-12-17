@@ -1,0 +1,17 @@
+# The 2D scene: a one-way platform and a scripted mover above it.
+physics: {dim: 2, gravity: [0, 900], unit: 32}
+entities:
+- id: platform1
+  pos: [320, 280]
+  look: {rect: [360, 16], color: '#5a9bff'}
+  body: {type: fixed, shape: box, size: [360, 16], one-way: up}
+- id: mover1
+  pos: [320, 220]
+  look: {rect: [36, 36], color: '#ffd23d'}
+  body: {type: kinematic, shape: box, size: [36, 36]}
+  script: mover
+  props: {speed: 90}
+- id: crate2d
+  pos: [200, 120]
+  look: {rect: [32, 32], color: '#c0564a'}
+  body: {shape: box, size: [32, 32], density: 1}

@@ -1,0 +1,39 @@
+# The 3D yard: meshes with colliders, physics and attached scripts.
+# Edit it in the editor - the physics tool shows the colliders, the
+# inspector's Script section the door's and switch's behaviour.
+physics: {dim: 3, gravity: [0, -9.8, 0]}
+entities:
+- id: ground
+  pos: [0, -0.5, 0]
+  scale: [12, 1, 12]
+  look: {mesh: crate}
+  body: {type: fixed, shape: box, size: [12, 1, 12], friction: 0.8}
+- id: door1
+  pos: [0, 1, -2]
+  scale: [1.2, 2, 0.2]
+  look: {mesh: crate}
+  body: {type: kinematic, shape: box, size: [1.2, 2, 0.2]}
+  script: door
+  props: {label: Yard door, speed: 1.5}
+- id: switch1
+  pos: [-2.5, 0.5, 1]
+  look: {mesh: crate}
+  body: {type: fixed, shape: box, size: [1, 1, 1], sensor: true}
+  script: switch
+  signals: {opened: [door1], closed: [door1]}
+- id: patrol1
+  pos: [2.5, 0.5, 2]
+  look: {mesh: crate}
+  body: {type: kinematic, shape: box, size: [1, 1, 1]}
+  script: patrol
+  props: {speed: 0.6, span: 2}
+- id: crate1
+  pos: [-1, 2.5, 2.5]
+  look: {mesh: crate}
+  body: {shape: box, size: [1, 1, 1], density: 1, friction: 0.5}
+- id: ball1
+  pos: [1.5, 3, 0.5]
+  scale: 0.6
+  look: {mesh: crate}
+  body: {shape: ball, radius: 0.3, restitution: 0.6}
+  scale-body: true

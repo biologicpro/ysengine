@@ -1,0 +1,213 @@
+!ys-0
+
+# Attach a YS script to a scene entity (docs/prelude/script.md): the
+# inspector's Script section - attach and detach, a menu of the game's
+# registered scripts, one control per exported prop from the script's
+# schema, the signal connections as text, and a jump to the code. The
+# registry's names, schemas and signals come from the hosted game
+# (script-init puts them in its state under "scripts"; the editor asks
+# for that path), so they are always the game's own, hot reloads
+# included. Before the game answers, the section says so and the
+# script can still be typed in the YAML.
+
+defn ed-script-info(s): get(s "scripts-info")
+
+defn ed-script-names(s): get(ed-script-info(s) "names" [])
+
+defn ed-script-schema(s name): get-in(ed-script-info(s) ["schemas" name] {})
+
+defn ed-script-signals-of(s name): get-in(ed-script-info(s) ["signals" name] [])
+
+# Ask the hosted game for its registry, now and then; take the answer.
+# Called from main.ys with the live poll. Returns [s fx].
+defn ed-script-poll(s in dt):
+  ans =: host-state-of(in GAME)
+  s =: if((ans && contains?(ans "scripts")) assoc(s "scripts-info" get(ans "scripts")) s)
+  t =: (get(s "scripts-t" 999) + max(dt (/ 1 60.0)))
+  if (t >= 2):
+    then: vector(assoc(s "scripts-t" 0) vector(host-state(GAME {"scripts" ["scripts"]})))
+    else: vector(assoc(s "scripts-t" t) [])
+
+defn ed-script-merged(s e): ed-merged(get(s "prefabs" {}) e)
+
+defn ed-script-of-entity(s e): get(ed-script-merged(s e) "script")
+
+# The inspector rows for the Script section (30-panels.ys asks).
+defn ed-script-rows(s e):
+  name =: ed-script-of-entity(s e)
+  schema =: if(name ed-script-schema(s name) {})
+  rows =: vector(vector("head" "Script") vector("script"))
+  rows =: vec(concat(rows map(\(vector("sprop" _)) sort(keys(schema)))))
+  =>: vec(concat(rows vector(vector("signals") vector("script-buttons"))))
+
+# One Script row's widgets. ctx is the inspector's (30-panels.ys).
+defn ed-script-field-row(ctx ui i row):
+  s =: get(ctx "s")
+  e =: get(ctx "e")
+  b =: get(ctx "b")
+  x =: b.0
+  y =: b.1 + (i * ROWH)
+  kind =: first(row)
+  name =: ed-script-of-entity(s e)
+  cond:
+    (kind == "script"):
+      ui =: ed-field-label(ui "Script" x y)
+      names =: ed-script-names(s)
+      opts =: vec(cons("(none)" names))
+      idx =: first(keep-indexed(\(when((_2 == name) _1)) opts))
+      cond:
+        seq(names): ui-dropdown(ui "f-script" ed-row(b i) opts (idx || 0))
+        name: ui-label(ui str(name " (waiting for the game)") (x + LABELW) (y + 8) {"color" DIM "size" 13})
+        else: ui-label(ui "none (the game registers none yet)" (x + LABELW) (y + 8) {"color" DIM "size" 13})
+    (kind == "sprop"): ed-script-prop-row(ctx ui i second(row))
+    (kind == "signals"):
+      ui =: ed-field-label(ui "Signals" x y)
+      ui-text-field: ui "f-signals" ed-row(b i) (get(s "signals-draft") || ed-script-signals-text(s e)) {"placeholder" "opened>door1,door2; closed>door1"}
+    (kind == "script-buttons"):
+      ui =: ui-button(ui "script-code" [x (y + 4) 110 28] "Open code" {"disabled" nil?(name)})
+      ui =: ui-button(ui "script-check" [(x + 118) (y + 4) 110 28] "Check scripts")
+      ui-tooltip: ui "f-signals-tip" [x (y + 4) 228 28] "Where this entity's signals go, as signal>id,id; another. Empty broadcasts to every script that handles it."
+    else: ui
+
+defn ed-script-prop-row(ctx ui i k):
+  s =: get(ctx "s")
+  e =: get(ctx "e")
+  b =: get(ctx "b")
+  x =: b.0
+  y =: b.1 + (i * ROWH)
+  name =: ed-script-of-entity(s e)
+  spec =: get(ed-script-schema(s name) k)
+  spec =: if(map?(spec) spec hash-map("default" spec))
+  v =: get-in(ed-script-merged(s e) ["props" k] get(spec "default"))
+  label =: get(spec "label" k)
+  ui =: ed-field-label(ui label x y)
+  id =: str("f-sprop-" k)
+  r =: ed-row(b i)
+  t =: get(spec "type")
+  cond:
+    (t == "boolean"): ui-toggle(ui id r label boolean(v))
+    (t == "color"): ui-color(ui id r (if(string?(v) v "#ffffff")))
+    (t == "string"): ui-text-field(ui id r str(v))
+    (t == "vector"): ui-vector(ui id r (if(sequential?(v) v [0 0])) {"decimals" 2})
+    seq(get(spec "options")):
+      opts =: mapv(str get(spec "options"))
+      idx =: first(keep-indexed(\(when((_2 == str(v)) _1)) opts))
+      =>: ui-dropdown(ui id r opts (idx || 0))
+    else: ui-number(ui id r (if(number?(v) v 0)) {"min" get(spec "min") "max" get(spec "max") "step" get(spec "step" 0.1) "decimals" if((t == "integer") 0 2)})
+
+# signal>id,id; signal2>id - the text form of the signals map.
+defn ed-script-signals-text(s e):
+  sig =: get(ed-script-merged(s e) "signals")
+  if map?(sig):
+    then: clojure::string/join("; " map(\(str(key(_) ">" clojure::string/join("," val(_)))) sort-by(key sig)))
+    else: ""
+
+defn ed-script-parse-signals(text):
+  parts =: remove(blank? map(clojure::string/trim clojure::string/split(str(text) ";")))
+  reduce: ed-script-signal-part {} parts
+
+defn ed-script-signal-part(m part):
+  kv =: clojure::string/split(part ">")
+  if ((count(kv) == 2) && not(blank?(first(kv)))):
+    then: assoc(m clojure::string/trim(first(kv)) vec(remove(blank? map(clojure::string/trim clojure::string/split(second(kv) ",")))))
+    else: m
+
+# Attach name to entity id (nil detaches), filling the schema's defaults
+# into props so the scene file shows what the script will get.
+defn ed-script-attach(s id name):
+  doc =: ed-doc(s)
+  e =: ed-entity(s.scene doc id)
+  if e:
+    then:
+      props =: get(ed-script-merged(s e) "props" {})
+      schema =: if(name ed-script-schema(s name) {})
+      defaults =: into({} map(fn([k] vector(k get(if(map?(get(schema k)) get(schema k) hash-map("default" get(schema k))) "default"))) keys(schema)))
+      doc2 =: ed-set(s.scene doc id "script" name)
+      doc2 =: if(name ed-set(s.scene doc2 id "props" merge(defaults props)) doc2)
+      =>: ed-edit(s doc2 if(name str("Attach " name " to " id) str("Detach script from " id)) nil)
+    else: s
+
+# Problems in the scene's scripts, as text lines: unknown scripts, bad
+# props, connections to missing entities. The editor's own check, from
+# the registry it was told; script-check in the game says the same.
+defn ed-script-problems(s):
+  doc =: ed-doc(s)
+  names =: set(ed-script-names(s))
+  ids =: set(map(first ed-entries(s.scene doc)))
+  mapcat: partial(ed-script-problems-of s names ids) ed-entries(s.scene doc)
+
+defn ed-script-problems-of(s names ids pair):
+  id =: first(pair)
+  e =: second(pair)
+  m =: ed-script-merged(s e)
+  name =: get(m "script")
+  probs =: vector()
+  probs =: if((name && seq(names) && not(contains?(names name))) conj(probs str(id " - no script named " name)) probs)
+  schema =: if(name ed-script-schema(s name) {})
+  probs =: vec(concat(probs keep(partial(ed-script-prop-problem id m schema) keys(schema))))
+  sig =: get(m "signals")
+  probs =: if(map?(sig) vec(concat(probs mapcat(fn([kv] map(\(str(id " - signal " key(kv) " goes to " _ ", which is not in the scene")) remove(\(contains?(ids _)) val(kv)))) sig))) probs)
+  =>: probs
+
+defn ed-script-prop-problem(id m schema k):
+  spec =: get(schema k)
+  spec =: if(map?(spec) spec hash-map("default" spec))
+  v =: get-in(m ["props" k])
+  opts =: get(spec "options")
+  when (some?(v) && seq(opts) && not(some(\(_ == v) opts))): str(id " - prop " k " is " pr-str(v) ", not one of " pr-str(opts))
+
+# Jump to the script in the code tool: open main.ys (where registries
+# live) and find the script's name.
+defn ed-script-open-code(s):
+  e =: s.sel && ed-entity(s.scene ed-doc(s) s.sel)
+  name =: e && ed-script-of-entity(s e)
+  if name:
+    then:
+      st =: get-in(s ["tools" "code"] {})
+      st =: assoc(st "find" hash-map("open" true "q" str("\"" name "\"") "from" 0))
+      s =: assoc-in(s ["tools" "code"] st)
+      s =: assoc(s "tool" "code")
+      if (get(st "file") == "main.ys"):
+        then: vector(ed-tool-set(s ed-code-find-show(get-in(s ["tools" "code"]) ed-code-find-first(get-in(s ["tools" "code"])))) [])
+        else:
+          opened =: ed-code-open(get-in(s ["tools" "code"]) "main.ys")
+          =>: vector(assoc-in(s ["tools" "code"] opened.0) opened.1)
+    else: vector(s [])
+
+# What the Script section reported. Returns [s fx].
+defn ed-script-edits(s ui):
+  id =: s.sel
+  e =: id && ed-entity(s.scene ed-doc(s) id)
+  cond:
+    nil?(e): vector(s [])
+    ui-changed?(ui "f-script"):
+      names =: ed-script-names(s)
+      v =: ui-value(ui "f-script" 0)
+      =>: vector(ed-script-attach(s id when((v > 0) nth(names (v - 1)))) [])
+    ui-changed?(ui "f-signals"):
+      text =: ui-value(ui "f-signals" "")
+      sig =: ed-script-parse-signals(text)
+      s =: assoc(s "signals-draft" nil)
+      =>: vector(ed-edit(s ed-set(s.scene ed-doc(s) id "signals" when(seq(sig) sig)) str("Signals of " id) nil) [])
+    ui-clicked?(ui "script-code"): ed-script-open-code(s)
+    ui-clicked?(ui "script-check"):
+      probs =: ed-script-problems(s)
+      =>: vector(assoc(s "msg" if(seq(probs) clojure::string/join(" | " probs) "scripts look fine")) [])
+    else: vector(ed-script-prop-edits(s ui id e) [])
+
+defn ed-script-prop-edits(s ui id e):
+  name =: ed-script-of-entity(s e)
+  schema =: if(name ed-script-schema(s name) {})
+  reduce: partial(ed-script-prop-edit ui id schema) s keys(schema)
+
+defn ed-script-prop-edit(ui id schema s k):
+  wid =: str("f-sprop-" k)
+  if ui-changed?(ui wid):
+    then:
+      spec =: get(schema k)
+      spec =: if(map?(spec) spec hash-map("default" spec))
+      v =: ui-value(ui wid nil)
+      v =: if(seq(get(spec "options")) nth(get(spec "options") v) v)
+      v =: if((get(spec "type") == "integer") long(v) v)
+      =>: ed-edit(s ed-set-in(s.scene ed-doc(s) id ["props" k] v) str("Prop " k " of " id) str("sprop:" id ":" k))
+    else: s

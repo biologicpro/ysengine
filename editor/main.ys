@@ -161,9 +161,12 @@ defn ed-inspector-edits(s ui):
   doc =: ed-doc(s)
   e =: id && doc && ed-entity(s.scene doc id)
   cond:
-    e: ed-field-edits(s ui id doc)
-    (doc && nil?(id)): ed-scene-edits(s ui)
-    else: s
+    e:
+      s =: ed-field-edits(s ui id doc)
+      f =: ed-tool-fn("script" "edits")
+      =>: if(f f(s ui) vector(s []))
+    (doc && nil?(id)): vector(ed-scene-edits(s ui) [])
+    else: vector(s [])
 
 defn ed-field-edits(s ui id doc):
   sc =: s.scene
@@ -414,7 +417,8 @@ defn update(s in):
   # them into keys.
   h0 =: s.hist
   # While playing, the inspector is read only: it shows the game (35-live.ys).
-  s =: assoc(if((s.mode == "play") s ed-inspector-edits(s ui)) "ui" ui)
+  ie =: if((s.mode == "play") vector(s []) ed-inspector-edits(s ui))
+  s =: assoc(ie.0 "ui" ui)
   # While the close dialog is up, it takes the keys and the mouse.
   asking =: get(s "closing")
   # A key the Input tool takes for a binding (56-input.ys) doesn't also reach
@@ -429,7 +433,8 @@ defn update(s in):
   w =: ed-tl-input(ed-tl-record(v.0 h0) ui lay vin)
   x =: ed-cmd(w.0 in)
   # Plugins that keep working whichever tool is on (25-tools.ys).
-  pu =: ed-plugin-updates(x.0 in)
+  pk =: ed-ph3-take-picks(x.0 in)
+  pu =: ed-plugin-updates(pk in)
   s =: ed-sels-fix(pu.0)
   # A button that opens a text field (New, Rename) gives it the focus.
   ui =: if(get(s "ed-focus") ui-focus(ui get(s "ed-focus")) ui)
@@ -444,10 +449,11 @@ defn update(s in):
   s =: assoc(s "ui" ui2)
   k =: ed-ask-close(s)
   live =: ed-live-poll(k.0 ui in)
-  s =: live.0
+  sp =: ed-script-poll(live.0 in get(in "dt" 0))
+  s =: sp.0
   sync =: ed-sync(s shown)
   isync =: ed-input-sync(s in0 boolean(seq(sync)))
-  out =: vec(concat(a.1 b.1 d.1 e.1 t.1 q.1 c.1 v.1 w.1 x.1 pu.1 k.1 live.1 sync isync ui-effects(ui) if((ui2 == ui) [] ui-effects(ui2))))
+  out =: vec(concat(a.1 b.1 d.1 e.1 t.1 q.1 c.1 v.1 w.1 x.1 pu.1 k.1 live.1 sp.1 ie.1 sync isync ui-effects(ui) if((ui2 == ui) [] ui-effects(ui2))))
   # Ask the game for its camera once these effects have restarted it
   # (41-camera.ys).
   g =: ed-gcam-poll(s in out)

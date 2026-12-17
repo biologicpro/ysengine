@@ -1,0 +1,125 @@
+!ys-0
+
+# SCRIPTYARD: the Godot-style scene editor's example. Everything in the
+# yard is a scene entity (scenes/yard.yaml, scenes/platform.yaml): 3D
+# meshes with colliders and physics bodies, and behaviour attached as
+# YS scripts from the registry below (docs/prelude/script.md) - a door
+# that opens on a signal, a switch that sends it, a crate that patrols.
+# Open it in the editor: select the door, and its script, props and
+# signal connections are in the inspector; the physics tool shows the
+# colliders and can preview the physics.
+#   space   press the switch (the door opens or closes)
+#   tab     the 2D platform scene and back
+
+W =: 640
+H =: 360
+
+defn config()::
+  title: Scriptyard
+  about: 'Scene entities with attached YS scripts, colliders and physics: space presses the switch, tab swaps the 3D yard and the 2D platform.'
+  width:: W
+  height:: H
+  tick-rate: 60
+  background: '#141a26'
+
+# ---- the scripts (the registry the editor's Script section reads)
+
+defn door-spawn(s e in): assoc-in(s ["doors" e.id] hash-map("open" false "y" e.pos.1 "home" e.pos.1))
+
+# The door slides up when open, at its prop speed, body and all.
+defn door-update(s e in):
+  d =: get-in(s ["doors" e.id])
+  if d:
+    then:
+      target =: get(d "home") + if(get(d "open") 1.6 0)
+      step =: in.dt * script-prop(e "speed")
+      y =: if((get(d "y") < target) min(target (get(d "y") + step)) max(target (get(d "y") - step)))
+      s =: assoc-in(s ["doors" e.id "y"] y)
+      s =: assoc-in(s ["entities" e.id "pos"] vector(e.pos.0 y e.pos.2))
+      =>: fx(s phys-set(e.id hash-map("pos" vector(e.pos.0 y e.pos.2))))
+    else: s
+
+defn door-open(s e ev in): assoc-in(s ["doors" e.id "open"] true)
+
+defn door-close(s e ev in): assoc-in(s ["doors" e.id "open"] false)
+
+defn switch-press(s e in):
+  if get(in.pressed "space"):
+    then:
+      on =: not(get-in(s ["switches" e.id]))
+      s =: assoc-in(s ["switches" e.id] on)
+      =>: script-emit(s e.id if(on "opened" "closed"))
+    else: s
+
+# A patrolling crate: its body is kinematic and script-step moves it
+# between the ends of its run (props: speed, span), turning at the ends.
+defn patrol-update(s e in):
+  t =: get-in(s ["patrol" e.id "t"] 0) + (in.dt * script-prop(e "speed"))
+  span =: script-prop(e "span")
+  x =: det-sin(t) * span
+  home =: get-in(s ["patrol" e.id "home"] e.pos)
+  s =: assoc-in(s ["patrol" e.id] hash-map("t" t "home" home))
+  =>: fx(s phys-set(e.id hash-map("pos" vector((home.0 + x) home.1 home.2))))
+
+defn patrol-spawn(s e in): assoc-in(s ["patrol" e.id] hash-map("t" 0 "home" e.pos))
+
+# The 2D scene's mover: slides left and right above the one-way platform.
+defn mover-update(s e in):
+  t =: get-in(s ["movers" e.id] 0) + in.dt
+  s =: assoc-in(s ["movers" e.id] t)
+  x =: 320 + (det-sin(t * 0.8) * 140)
+  =>: fx(s phys-set(e.id hash-map("pos" vector(x e.pos.1))))
+
+entity-scripts =: hash-map(
+  "door" hash-map(
+    "props" hash-map(
+      "label" hash-map("type" "string" "default" "Door")
+      "speed" hash-map("type" "number" "default" 1 "min" 0 "max" 4 "step" 0.1))
+    "spawn" door-spawn
+    "update" door-update
+    "on" hash-map("opened" door-open "closed" door-close))
+  "switch" hash-map(
+    "signals" ["opened" "closed"]
+    "update" switch-press)
+  "patrol" hash-map(
+    "props" hash-map(
+      "speed" hash-map("type" "number" "default" 0.6 "min" 0 "max" 3 "step" 0.1)
+      "span" hash-map("type" "number" "default" 2 "min" 0 "max" 6 "step" 0.5))
+    "spawn" patrol-spawn
+    "update" patrol-update)
+  "mover" hash-map(
+    "props" hash-map("speed" hash-map("type" "number" "default" 60 "min" 0 "max" 300 "step" 5))
+    "update" mover-update))
+
+# ---- the game
+
+defn load-scene(s name):
+  file =: scene-file(s name)
+  spawned =: engine-split(scene-spawn(s file))
+  synced =: engine-split(script-sync(script-init(spawned.0)))
+  =>: apply(fx synced.0 scene-physics(file) concat(spawned.1 synced.1))
+
+defn init(env):
+  s =:: {"scene-name": "yard", "doors": {}, "switches": {}, "patrol": {}, "movers": {}}
+  load-scene: merge(s hash-map("scenes" env.scenes "prefabs" env.prefabs "animations" env.animations "tilesets" env.tilesets)) "yard"
+
+defn update(s in):
+  s =: phys-sync(s in)
+  if get(in.pressed "tab"):
+    then:
+      name =: if((s.scene-name == "yard") "platform" "yard")
+      gone =: engine-split(scene-despawn(s s.scene-name))
+      s =: assoc(gone.0 "scene-name" name)
+      loaded =: engine-split(load-scene(s name))
+      =>: apply(fx loaded.0 concat(gone.1 loaded.1))
+    else: script-step(s in)
+
+defn view(s):
+  if (s.scene-name == "yard"):
+    then:
+      cam =: assoc(cam3-orbit([0 0.6 0] 0.5 0.55 10) "fov" 50)
+      hud =: hash-map("text" "space - switch    tab - 2D platform" "x" 12 "y" 12 "size" 2 "color" "#dfe6f2")
+      =>: vec(concat(vector(hash-map("camera3d" cam) hash-map("light3d" hash-map("dir" [0.4 -1 0.3] "ambient" 0.45))) scene-draw(s) vector(hud)))
+    else:
+      hud =: hash-map("text" "tab - 3D yard" "x" 12 "y" 12 "size" 2 "color" "#dfe6f2")
+      =>: vec(concat(scene-draw(s) vector(hud)))

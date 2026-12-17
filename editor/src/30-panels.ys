@@ -1,5 +1,11 @@
 !ys-0
 
+# A scene is 3D when any entity has an [x y z] pos (the 3D and physics
+# tools, the tree and the inspector all ask).
+defn ed-3d-scene?(s):
+  doc =: ed-doc(s)
+  =>: boolean(doc && seq(filter(\(ed-pos3?(get(second(_) "pos"))) ed-entries(s.scene doc))))
+
 # The editor's panels, built from the ui kit (78-ui, 79-ui-layout,
 # 79-ui-fields, 79-ui-lists): the toolbar, the scene and entity lists, the
 # inspector and the status bar. Each takes and returns the ui; what the
@@ -114,7 +120,8 @@ defn ed-left(ui s r):
 # Does entity e (id id) match the filter q? Every word of q must be in its
 # id, prefab or tags, ignoring case.
 defn ed-ent-match?(q id e):
-  hay =: clojure::string/lower-case(clojure::string/join(" " concat(vector(id get(e "prefab" "")) ed-tag-list(e))))
+  kinds =: vector(if(ed-pos3?(get(e "pos")) "3d" "2d") if(get(e "body") "body collider physics" "") if(get(e "script") str("script " get(e "script")) "") if(get-in(e ["look" "mesh"]) str("mesh " get-in(e ["look" "mesh"])) ""))
+  hay =: clojure::string/lower-case(clojure::string/join(" " concat(vector(id get(e "prefab" "")) kinds ed-tag-list(e))))
   words =: clojure::string/split(clojure::string/lower-case(clojure::string/trim(str(q))) /\s+/)
   every?: \(clojure::string/includes?(hay _)) words
 
@@ -204,7 +211,14 @@ defn ed-field-rows(s e):
       if(some(\(_ == shape) ED-OCCLUDER-SHAPES) [["occluder"]] [])
       vector(vector("head" "Props"))
       map(\(vector("prop" _)) pkeys)
-      vector(vector("new-prop") vector("head" "Body") vector("body") vector("buttons"))
+      vector(vector("new-prop") vector("head" "Body") vector("body"))
+      ed-script-rows(s e)
+      vector(vector("buttons"))
+
+# The Script section's rows (58-script.ys, loaded after this file).
+defn ed-script-rows(s e):
+  f =: ed-tool-fn("script" "rows")
+  if f: f(s e) vector(vector("head" "Script") vector("script") vector("signals") vector("script-buttons"))
 
 defn ed-fields-height(s e): (count(ed-field-rows(s e)) * ROWH) + 8
 
@@ -280,18 +294,24 @@ defn ed-field-row(ctx ui i row):
     (kind == "rot"):
       rot =: get(m "rot")
       o =: ed-origin(pf e ["rot"])
-      if (nil?(rot) || number?(rot)):
-        then:
+      cond:
+        (nil?(rot) || number?(rot)):
           ui =: ed-label-from(ui ctx "Rot" i o "f-rot")
           ed-greyed: ui (get(o "from") == "prefab") "f-rot" \(ui-number(_ "f-rot" ed-row-r(b i) (rot || 0) {"step" 0.05 "decimals" 2}))
+        (vector?(rot) && every?(number? rot)):
+          ui =: ed-label-from(ui ctx "Rot" i o "f-rot")
+          ed-greyed: ui (get(o "from") == "prefab") "f-rot" \(ui-vector(_ "f-rot" ed-row-r(b i) rot {"step" 0.05 "decimals" 3}))
         else: ed-field-label(ui "Rot -" x y)
     (kind == "scale"):
       sc =: get(m "scale")
       o =: ed-origin(pf e ["scale"])
-      if (nil?(sc) || number?(sc)):
-        then:
+      cond:
+        (nil?(sc) || number?(sc)):
           ui =: ed-label-from(ui ctx "Scale" i o "f-scale")
           ed-greyed: ui (get(o "from") == "prefab") "f-scale" \(ui-number(_ "f-scale" ed-row-r(b i) (sc || 1) {"step" 0.05 "min" 0 "decimals" 2}))
+        (vector?(sc) && every?(number? sc)):
+          ui =: ed-label-from(ui ctx "Scale" i o "f-scale")
+          ed-greyed: ui (get(o "from") == "prefab") "f-scale" \(ui-vector(_ "f-scale" ed-row-r(b i) sc {"step" 0.05 "min" 0 "decimals" 3}))
         else: ed-field-label(ui "Scale -" x y)
     (kind == "tags"):
       o =: ed-origin(pf e ["tags"])
@@ -343,10 +363,15 @@ defn ed-field-row(ctx ui i row):
       body =: get(m "body")
       text =: if(map?(body) ed-clip(clojure::string/join(", " map(\(str(key(_) " " ed-value-text(val(_)))) sort-by(key body))) 40) "none (the physics tool adds one)")
       ui-label: ui text x (y + 8) {"color" DIM "size" 13}
+    some(\(_ == kind) ["script" "sprop" "signals" "script-buttons"]): ed-script-row(ctx ui i row)
     (kind == "buttons"):
       ui =: ui-button(ui "dup" [x (y + 4) 100 28] "Duplicate")
       ui-button: ui "del" [(x + 108) (y + 4) 80 28] "Delete"
     else: ui
+
+defn ed-script-row(ctx ui i row):
+  f =: ed-tool-fn("script" "field-row")
+  if f: f(ctx ui i row) ui
 
 # The Parent menu: (none), then every entity that can be e's parent (not
 # itself or one in its subtree), and the one it names if that is missing.

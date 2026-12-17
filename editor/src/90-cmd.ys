@@ -811,6 +811,54 @@ defn ed-cmd-view-3d(s c):
       s2 =: ed-3d-view-set(s m)
       =>: ed-cmd-ok(s2 c ed-3d-view(s2))
 
+# attach-script id script (script null detaches): the inspector's Script
+# section as a command; props take the schema's defaults.
+defn ed-cmd-attach-script(s c):
+  name =: get(c "script")
+  cond:
+    (name && not(string?(name))): ed-cmd-fail(s c "script needs a name or null")
+    (name && seq(ed-script-names(s)) && not(some(\(_ == name) ed-script-names(s)))): ed-cmd-fail(s c str("no script named " pr-str(name) " (scripts " ed-cmd-names(ed-script-names(s)) ")"))
+    else: ed-cmd-ok(ed-script-attach(s str(get(c "id")) name) c hash-map("id" str(get(c "id")) "script" name))
+
+defn ed-cmd-scripts(s c):
+  ed-cmd-ok: s c hash-map("scripts" ed-script-names(s) "schemas" get(ed-script-info(s) "schemas" {}) "signals" get(ed-script-info(s) "signals" {}))
+
+defn ed-cmd-script-check(s c):
+  probs =: ed-script-problems(s)
+  ed-cmd-ok: s c hash-map("problems" probs)
+
+# auto-collider id kind (box, ball, capsule, hull, mesh): ask the engine
+# about the entity's mesh; the collider lands when it answers.
+defn ed-cmd-auto-collider(s c):
+  kind =: get(c "kind" "box")
+  if some(\(_ == kind) ["box" "ball" "capsule" "hull" "mesh"]):
+    then:
+      r =: ed-ph3-auto(s str(get(c "id")) kind)
+      =>: vector(r.0 vec(concat(r.1 vector(ed-cmd-reply(r.0 c hash-map("id" str(get(c "id")) "kind" kind))))))
+    else: ed-cmd-fail(s c "kind needs box, ball, capsule, hull or mesh")
+
+# physics-preview on/off/play/pause/step/reset: the physics tool's
+# preview as a command (3D scenes).
+defn ed-cmd-physics-preview(s c):
+  act =: get(c "action" "on")
+  preview =: get-in(s ["tools" "physics" "preview"])
+  cond:
+    not(ed-3d-scene?(s)): ed-cmd-fail(s c "the physics preview is for 3D scenes")
+    (act == "on"): ed-cmd-preview-reply(ed-ph3-preview-start(s) s c)
+    (act == "off"): ed-cmd-preview-reply(ed-ph3-preview-stop(s) s c)
+    (act == "reset"): ed-cmd-preview-reply(ed-ph3-preview-start(s) s c)
+    nil?(preview): ed-cmd-fail(s c "the preview is off; action on starts it")
+    (act == "play"):
+      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] assoc(preview "playing" true)) vector(phys-time(1))) s c)
+    (act == "pause"):
+      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] assoc(preview "playing" false)) vector(phys-time(0))) s c)
+    (act == "step"):
+      =>: ed-cmd-preview-reply(vector(assoc-in(s ["tools" "physics" "preview"] merge(preview {"playing" false "pause-next" true "tick" (get(preview "tick" 0) + 1)})) vector(phys-time(1))) s c)
+    else: ed-cmd-fail(s c "action needs on, off, play, pause, step or reset")
+
+defn ed-cmd-preview-reply(r s c):
+  vector: r.0 vec(concat(r.1 vector(ed-cmd-reply(r.0 c hash-map("preview" get-in(r.0 ["tools" "physics" "preview"]))))))
+
 # name -> [handler needs]: needs is nil, "scene" (a scene is open) or
 # "entity" (and "id" names one of its entities).
 ED-CMDS =::
@@ -870,6 +918,11 @@ ED-CMDS =::
   scene-set:: vector(ed-cmd-scene-set "scene")
   preview-camera:: vector(ed-cmd-view "scene")
   view-3d:: vector(ed-cmd-view-3d nil)
+  attach-script:: vector(ed-cmd-attach-script "entity")
+  scripts:: vector(ed-cmd-scripts nil)
+  script-check:: vector(ed-cmd-script-check "scene")
+  auto-collider:: vector(ed-cmd-auto-collider "entity")
+  physics-preview:: vector(ed-cmd-physics-preview "scene")
   lint:: vector(ed-cmd-lint nil)
   def-of:: vector(ed-cmd-def-of nil)
   refs:: vector(ed-cmd-refs nil)
