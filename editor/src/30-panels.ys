@@ -120,7 +120,7 @@ defn ed-left(ui s r):
 # Does entity e (id id) match the filter q? Every word of q must be in its
 # id, prefab or tags, ignoring case.
 defn ed-ent-match?(q id e):
-  kinds =: vector(if(ed-pos3?(get(e "pos")) "3d" "2d") if(get(e "body") "body collider physics" "") if(get(e "script") str("script " get(e "script")) "") if(get-in(e ["look" "mesh"]) str("mesh " get-in(e ["look" "mesh"])) ""))
+  kinds =: vector(if(ed-pos3?(get(e "pos")) "3d" "2d") if(get(e "body") "body collider physics" "") if(get(e "script") str("script " get(e "script")) "") if(get-in(e ["look" "mesh"]) str("mesh " get-in(e ["look" "mesh"])) "") if(get-in(e ["look" "sprite"]) str("sprite " get-in(e ["look" "sprite"])) "") if(get(e "parent") str("parent " get(e "parent")) ""))
   hay =: clojure::string/lower-case(clojure::string/join(" " concat(vector(id get(e "prefab" "")) kinds ed-tag-list(e))))
   words =: clojure::string/split(clojure::string/lower-case(clojure::string/trim(str(q))) /\s+/)
   every?: \(clojure::string/includes?(hay _)) words

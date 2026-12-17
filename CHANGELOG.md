@@ -9,6 +9,18 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- Editor 3D tool: the gizmo now transforms a multi-selection together
+  (centred on the group, offsets kept, a parent and child selected
+  together move once, one undo step), dragging one of several selected
+  keeps the selection, and the yaw ring of a child of a tilted parent is
+  grabbed where it is drawn. Asset drags show a translucent ghost of the
+  mesh, sprite or prefab (children included) instead of a wire box. Fly
+  mode ticks smoothly while held, Shift boosts and the wheel sets its
+  speed; the snap steps and Grid are remembered between sessions; the
+  entity filter keeps ancestors and descendants of matches, with their
+  kind marks. `{cmd: view-3d}` also sets mode, space, ortho and the snap
+  steps.
+
 - **Editor fix**: selecting a scripted entity whose script exports a
   number or vector prop no longer crashes the inspector ("can't call a
   int"); a string prop with `options` shows its menu, as documented.

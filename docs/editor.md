@@ -66,7 +66,10 @@ with the command's reply.
   ctrl-click adds or removes one, shift-click selects a range. A prefab
   instance shows its prefab's children too (`turret  (tank)`): they are edited
   in the prefab, so clicking one selects the instance. Dragging rows
-  reparents them (**Parents** below).
+  reparents them (**Parents** below). The filter above the tree (ctrl+f)
+  matches id, prefab, tags, kind, script, mesh or sprite, and parent; the
+  tree keeps each match's ancestors and descendants, Enter selects the
+  first match and Escape clears.
 - **The view** (middle): the game, paused, as the scene sets it up. A dot marks
   each entity. Click anything an entity draws to select it, and drag to move
   it: where things overlap, the one drawn on top wins (by the engine's pick,
@@ -181,19 +184,26 @@ with the command's reply.
 - **3D tool** (Tool menu: `3d`), for scenes whose entities have `[x y z]`
   positions (games/cubes, games/scriptyard): the view shows the game through
   an orbit camera of the editor's own, over a ground grid with a dot on each
-  entity. Right drag orbits (hold it and WASDQE flies), middle drag pans,
+  entity. Right drag orbits (hold it and WASDQE flies - Shift for speed, the
+  wheel while held sets how fast), middle drag pans,
   the wheel zooms, F focuses the selection, 7/1/3 are top/front/side views
   and 5 toggles ortho. Click an entity to select it (the mesh under the
   mouse, by its draw id) and drag it to move it over its ground plane;
   shift-click adds to the selection, dragging empty space box-selects, and
-  the hovered entity is outlined. The gizmo has three modes - **W** move
+  the hovered entity is outlined. With several selected the gizmo sits at
+  their centre and moves, turns or scales them all together, keeping their
+  offsets (a child selected with its parent rides along once); pressing one
+  of the selection to drag it keeps the rest selected. The gizmo has three
+  modes - **W** move
   (arrows, plus a yaw ring), **E** rotate (a ring per axis; a plain yaw
   stays a number, other turns write a quaternion `rot`), **R** scale (axis
   cubes and a centre cube for uniform) - in world or the entity's local
   axes (**Local** in the View row). With Grid on, moves, turns and scales
-  snap to the View row's amounts. Dragging a mesh or prefab from Assets
-  shows a ghost where it will land - on the ground, or on top of the entity
-  under the cursor - and Escape cancels. Play shows the game's own camera
+  snap to the View row's amounts; the amounts and Grid itself are remembered
+  between sessions. Dragging a mesh, sprite or prefab from Assets shows a
+  translucent ghost of the thing itself (a prefab's children too) where it
+  will land - on the ground, or on top of the entity under the cursor - and
+  Escape cancels. Play shows the game's own camera
   again.
   For an indoor level the right panel has a **View** row above the
   inspector: **Cut above y** hides everything above the height beside it
@@ -927,7 +937,7 @@ stderr). A `tag` in a command comes back in its reply.
 | `{cmd: input-save}` / `{cmd: input-revert}` | write `input.yaml` (replies once it is written); go back to the file |
 | `{cmd: undo}` / `{cmd: redo}` | one step (the last clip edit when that was the last edit, as ctrl+z); replies what it undid or redid |
 | `{cmd: scene-set, path: camera.zoom, value: 2}` | set a scene-level value (the twin of `set`): `camera.*`, `size` or any key but `entities`, `layers` and `joints`. `set: {camera.follow: hero, size: [320, 180]}` sets several in one undo step; a null value drops one (and a map left empty). Replies `values` (each path as it is now) and `camera`, the camera as the game starts it (with `limits: tilemap` as numbers, and `target`) |
-| `{cmd: view-3d, cut: true, cut-y: 2.5, bright: true}` | the 3D tool's View row: Cut above y (`cut`, at `cut-y`) and Full bright (`bright`), each optional, for this session; a `shot` with the `3d` tool on shows them. Replies `cut`, `cut-y` and `bright` |
+| `{cmd: view-3d, cut: true, cut-y: 2.5, bright: true}` | the 3D tool's view: Cut above y (`cut`, at `cut-y`), Full bright (`bright`), gizmo `mode` (move/rotate/scale), `space` (world/local), `ortho`, and the snap steps `snap-move`/`snap-angle`/`snap-scale` (remembered between sessions), each optional; a `shot` with the `3d` tool on shows them. Replies the whole view |
 | `{cmd: attach-script, id: door1, script: door}` | attach a script (null detaches), filling prop defaults; replies `id` and `script` |
 | `{cmd: scripts}` | the game's registered scripts, schemas and signals, as the editor last heard |
 | `{cmd: script-check}` | replies `problems`: unknown scripts, bad props, dangling signal connections |
