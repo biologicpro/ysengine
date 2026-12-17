@@ -84,16 +84,25 @@ defn ed-script-prop-row(ctx ui i k):
   id =: str("f-sprop-" k)
   r =: ed-row(b i)
   t =: get(spec "type")
+  # Bound first: a parenthesised (if ...) right before a map literal is
+  # read as calling the if's value with the map.
+  color-v =: if(string?(v) v "#ffffff")
+  vec-v =: if(sequential?(v) v [0 0])
+  num-v =: if(number?(v) v 0)
+  num-min =: get(spec "min")
+  num-max =: get(spec "max")
+  num-step =: get(spec "step" 0.1)
+  num-decimals =: if((t == "integer") 0 2)
   cond:
-    (t == "boolean"): ui-toggle(ui id r label boolean(v))
-    (t == "color"): ui-color(ui id r (if(string?(v) v "#ffffff")))
-    (t == "string"): ui-text-field(ui id r str(v))
-    (t == "vector"): ui-vector(ui id r (if(sequential?(v) v [0 0])) {"decimals" 2})
     seq(get(spec "options")):
       opts =: mapv(str get(spec "options"))
       idx =: first(keep-indexed(\(when((_2 == str(v)) _1)) opts))
       =>: ui-dropdown(ui id r opts (idx || 0))
-    else: ui-number(ui id r (if(number?(v) v 0)) {"min" get(spec "min") "max" get(spec "max") "step" get(spec "step" 0.1) "decimals" if((t == "integer") 0 2)})
+    (t == "boolean"): ui-toggle(ui id r label boolean(v))
+    (t == "color"): ui-color(ui id r color-v)
+    (t == "string"): ui-text-field(ui id r str(v))
+    (t == "vector"): ui-vector(ui id r vec-v {"decimals" 2})
+    else: ui-number(ui id r num-v {"min" num-min "max" num-max "step" num-step "decimals" num-decimals})
 
 # signal>id,id; signal2>id - the text form of the signals map.
 defn ed-script-signals-text(s e):

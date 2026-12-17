@@ -9,6 +9,9 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- **Editor fix**: selecting a scripted entity whose script exports a
+  number or vector prop no longer crashes the inspector ("can't call a
+  int"); a string prop with `options` shows its menu, as documented.
 - **Godot-style scene editing**: attach YS scripts to scene entities
   (`script: door`, a function-group registry with spawn/update/despawn/
   contact/input hooks, exported props with a schema, and signal
