@@ -9,6 +9,12 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- Editor physics tool: hull and trimesh colliders in 3D now draw their
+  actual edges (the hull's faces, the mesh's triangles) instead of a
+  bounding box. Large outlines are sampled for drawing only - a hull
+  from at most 32 points, a trimesh at most 1200 edges - and the Body
+  tab says when that happens.
+
 - Editor 3D tool: the gizmo now transforms a multi-selection together
   (centred on the group, offsets kept, a parent and child selected
   together move once, one undo step), dragging one of several selected

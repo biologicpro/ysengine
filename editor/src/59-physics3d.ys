@@ -12,6 +12,13 @@
 
 ED-PH3-SHAPES =:: [box, ball, capsule, cylinder, cone, hull, mesh]
 ED-PH3-KINDS =:: [hinge, fixed, slider, rope, spring, ball]
+# Wireframe caps, so a big mesh collider stays cheap to draw: a hull's
+# edges are worked out from at most this many of its points (the axis
+# extremes, then an even stride through the rest), and a trimesh draws
+# at most this many triangle edges (an even stride through its faces).
+# The collider itself is unchanged; only its outline is sampled.
+ED-PH3-HULL-POINTS =: 32
+ED-PH3-MAX-EDGES =: 1200
 
 defn ed-ph3-sel(s):
   doc =: ed-doc(s)
@@ -52,8 +59,8 @@ defn ed-ph3-segs(part):
     (sh == "capsule"): ed-ph3-capsule-segs(part)
     (sh == "cylinder"): ed-ph3-cylinder-segs(part false)
     (sh == "cone"): ed-ph3-cylinder-segs(part true)
-    (sh == "hull"): ed-ph3-points-segs(get(part "points"))
-    (sh == "mesh"): ed-ph3-points-segs(ed-ph3-mesh-points(part))
+    (sh == "hull"): ed-ph3-hull-segs(part)
+    (sh == "mesh"): ed-ph3-mesh-segs(part)
     else: ed-ph3-box-segs(ed-ph3-size(part))
 
 defn ed-ph3-box-segs(sz):
@@ -91,29 +98,139 @@ defn ed-ph3-cylinder-segs(part cone?):
   sides =: mapv(fn([a] vector(vector((r * clojure::math/cos(a)) (0 - h) (r * clojure::math/sin(a))) vector((top-r * clojure::math/cos(a)) h (top-r * clojure::math/sin(a))))) [0, 1.57, 3.14, 4.71])
   =>: vec(concat(ed-ph3-circle-segs(r (0 - h)) if(cone? [] ed-ph3-circle-segs(r h)) sides))
 
-# Hull and mesh colliders draw as their points' box (the shape itself is
-# the convex hull or the triangles; the box says where it reaches).
-defn ed-ph3-points-segs(pts):
-  pts =: filter(ed-pos3? (pts || []))
-  if seq(pts):
-    then:
-      lo =: vector(apply(min map(first pts)) apply(min map(second pts)) apply(min map(\(nth(_ 2)) pts)))
-      hi =: vector(apply(max map(first pts)) apply(max map(second pts)) apply(max map(\(nth(_ 2)) pts)))
-      c =: v3-scale(v3-add(lo hi) 0.5)
-      sz =: v3-sub(hi lo)
-      =>: mapv(fn([[a b]] vector(v3-add(c a) v3-add(c b))) ed-ph3-box-segs(sz))
-    else: ed-ph3-box-segs([1 1 1])
+# Hull and mesh colliders draw their actual edges: the convex hull's
+# faces (a coplanar face draws its diagonals too, as the triangulated
+# hull Rapier builds does), or the trimesh's triangle edges, deduped.
+# Both are capped (ED-PH3-HULL-POINTS, ED-PH3-MAX-EDGES above); a part
+# with no usable points or faces falls back to a unit box, as before.
 
-defn ed-ph3-mesh-points(part):
+# A part's points: "points" [[x y z] ...], or flat "positions".
+defn ed-ph3-part-points(part):
   pts =: get(part "points")
   pos =: get(part "positions")
   cond:
-    seq(pts): pts
-    seq(pos): mapv(partial(ed-ph3-tri-point pos) range(min(200 (quot(count(pos) 3)))))
+    seq(pts): vec(filter(ed-pos3? pts))
+    seq(pos): mapv(partial(ed-ph3-tri-point pos) range(quot(count(pos) 3)))
     else: vector()
 
 defn ed-ph3-tri-point(pos i):
   vector: nth(pos (* i 3)) nth(pos (( * i 3) + 1)) nth(pos (( * i 3) + 2))
+
+# A mesh part's faces: "faces" [[i j k] ...], or flat "indices".
+defn ed-ph3-part-faces(part):
+  faces =: get(part "faces")
+  idx =: get(part "indices")
+  cond:
+    seq(faces): vec(filter(ed-ph3-face? faces))
+    seq(idx): mapv(partial(ed-ph3-tri-point idx) range(quot(count(idx) 3)))
+    else: vector()
+
+defn ed-ph3-face?(f): ((sequential?(f) && (count(f) == 3)) && every?(integer? f))
+
+# [a b] with a before b, for deduping edges.
+defn ed-ph3-edge(a b): if((a < b) vector(a b) vector(b a))
+
+defn ed-ph3-edge-segs(pts edges):
+  mapv: fn([[a b]] vector(nth(pts a) nth(pts b))) edges
+
+# ---- trimesh edges
+
+defn ed-ph3-mesh-segs(part):
+  pts =: ed-ph3-part-points(part)
+  faces =: filter(partial(ed-ph3-face-in? count(pts)) ed-ph3-part-faces(part))
+  if seq(faces):
+    then:
+      # An even stride through the faces keeps the outline spread over
+      # the whole mesh when there are too many edges to draw.
+      stride =: max(1 long(clojure::math/ceil(count(faces) / (ED-PH3-MAX-EDGES / 3))))
+      faces =: mapv(\(nth(faces _)) range(0 count(faces) stride))
+      edges =: vec(take(ED-PH3-MAX-EDGES distinct(mapcat(ed-ph3-face-edges faces))))
+      =>: ed-ph3-edge-segs(pts edges)
+    else: ed-ph3-box-segs([1 1 1])
+
+defn ed-ph3-face-in?(n f): every?(fn([i] ((i >= 0) && (i < n))) f)
+
+defn ed-ph3-face-edges(f):
+  vector: ed-ph3-edge(f.0 f.1) ed-ph3-edge(f.1 f.2) ed-ph3-edge(f.2 f.0)
+
+# ---- hull edges
+
+# Hull edges cost a pass over point triples, so they are cached by the
+# points themselves (a pure result; the cache is bounded and holds no
+# scene state, so saves and determinism are untouched).
+ed-ph3-hull-cache =: atom({})
+
+defn ed-ph3-hull-segs(part):
+  pts =: ed-ph3-hull-points(ed-ph3-part-points(part))
+  cond:
+    (count(pts) < 2): ed-ph3-box-segs([1 1 1])
+    (count(pts) == 2): vector(vector(first(pts) second(pts)))
+    (count(pts) == 3): ed-ph3-edge-segs(pts ed-ph3-face-edges([0 1 2]))
+    else:
+      hit =: get(deref(ed-ph3-hull-cache) pts)
+      if hit:
+        then: hit
+        else:
+          segs =: ed-ph3-hull-edges(pts)
+          swap!: ed-ph3-hull-cache fn([c] assoc(if((count(c) >= 32) {} c) pts segs))
+          =>: segs
+
+# The points a hull outline is worked out from: duplicates dropped, and
+# past the cap the axis extremes plus an even stride through the rest.
+defn ed-ph3-hull-points(pts):
+  pts =: vec(distinct(pts))
+  if (count(pts) <= ED-PH3-HULL-POINTS):
+    then: pts
+    else:
+      extremes =: mapcat(partial(ed-ph3-axis-extremes pts) [0 1 2])
+      stride =: long(clojure::math/ceil(count(pts) / ED-PH3-HULL-POINTS))
+      sampled =: mapv(\(nth(pts _)) range(0 count(pts) stride))
+      =>: vec(take(ED-PH3-HULL-POINTS distinct(concat(extremes sampled))))
+
+defn ed-ph3-axis-extremes(pts axis):
+  lo =: first(sort-by(\(nth(_ axis)) pts))
+  hi =: last(sort-by(\(nth(_ axis)) pts))
+  =>: vector(lo hi)
+
+# The hull's edges: a triple of points is a hull face when every point
+# lies on one side of its plane (within a scale-relative epsilon, so
+# coplanar points count as on it); the faces' edges, deduped, are the
+# outline. Interior points form no face, so they draw nothing.
+defn ed-ph3-hull-edges(pts):
+  n =: count(pts)
+  eps =: 0.000001 * max(1 ed-ph3-points-span(pts))
+  triples =: mapcat(fn([i] mapcat(fn([j] map(\(vector(i j _)) range((j + 1) n))) range((i + 1) n))) range(n))
+  faces =: filter(partial(ed-ph3-hull-face? pts eps) triples)
+  edges =: vec(distinct(mapcat(ed-ph3-face-edges faces)))
+  if seq(edges):
+    then: ed-ph3-edge-segs(pts edges)
+    else: ed-ph3-box-segs([1 1 1])
+
+defn ed-ph3-points-span(pts):
+  spans =: mapv(fn([axis] (apply(max map(\(nth(_ axis)) pts)) - apply(min map(\(nth(_ axis)) pts)))) [0 1 2])
+  =>: v3-len(spans)
+
+defn ed-ph3-hull-face?(pts eps f):
+  a =: nth(pts f.0)
+  normal =: v3-cross(v3-sub(nth(pts f.1) a) v3-sub(nth(pts f.2) a))
+  len =: v3-len(normal)
+  if (len <= (eps * eps)):
+    then: false
+    else:
+      ds =: map(\(v3-dot(normal v3-sub(_ a))) pts)
+      tol =: eps * len
+      =>: every?(\(_ >= (0 - tol)) ds) || every?(\(_ <= tol) ds)
+
+# What the panel says about a hull or mesh part, cap included.
+defn ed-ph3-wire-note(part):
+  sh =: ed-ph-shape(part)
+  pts =: count(vec(distinct(ed-ph3-part-points(part))))
+  cond:
+    (sh == "hull"): str("hull - " pts " points" if((pts > ED-PH3-HULL-POINTS) str(", outline from " ED-PH3-HULL-POINTS) ""))
+    (sh == "mesh"):
+      faces =: count(ed-ph3-part-faces(part))
+      =>: str("mesh - " faces " triangles" if(((faces * 3) > ED-PH3-MAX-EDGES) ", outline sampled" ""))
+    else: sh
 
 # ---- overlay
 
@@ -270,7 +387,7 @@ defn ed-ph3-size-fields(ui bd b x y):
     some(\(_ == sh) ["capsule" "cylinder" "cone"]):
       ui =: ed-ph3-num(ui b x y(3) "Radius" "ph3-radius" ed-ph3-radius(bd) {"step" 0.1 "min" 0.01 "decimals" 2})
       =>: ed-ph3-num(ui b x y(4) "Height" "ph3-height" ed-ph3-height(bd) {"step" 0.1 "min" 0.01 "decimals" 2})
-    some(\(_ == sh) ["hull" "mesh"]): ed-field-label(ui str(sh " - from the mesh (below)") x y(3))
+    some(\(_ == sh) ["hull" "mesh"]): ed-field-label(ui str(ed-ph3-wire-note(bd) " (below)") x y(3))
     else: ui-vector(ed-field-label(ui "Size" x y(3)) "ph3-size" ed-row(b 3) ed-ph3-size(bd) {"step" 0.1 "min" 0.01 "decimals" 2 "labels" ["x" "y" "z"]})
 
 # Layers and mask as 32 toggles each (two rows of 16).

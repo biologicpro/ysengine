@@ -596,7 +596,11 @@ below (chevrons on its top edge).
 
 In a **3D scene** the physics tool works in the orbit view: collider
 wireframes coloured by body type (box, ball, capsule, cylinder, cone,
-hull and trimesh), white squares resize the selected one, and the Body
+and the actual edges of a hull or trimesh - a hull's outline is worked
+out from at most 32 of its points and a trimesh draws at most 1200
+triangle edges, sampled evenly over the mesh; the Body tab says when an
+outline is sampled, and the collider itself is never sampled), white
+squares resize the selected one, and the Body
 tab has the whole body - type, shape, size/radius/height, density, mass,
 friction, bounce, gravity scale, damping, sensor, CCD, can-sleep, lock
 rotation, one-way, the 32 collision layers and mask as toggles, and
