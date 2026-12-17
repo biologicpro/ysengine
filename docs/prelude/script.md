@@ -70,7 +70,7 @@ defn update(s in):
 | `script-order(s)` | Scripted entity ids in run order. |
 | `script-props(e)`, `script-prop(e field)` | An entity's props with schema defaults filled in and numbers clamped to range. |
 | `script-names()`, `script-of(name)`, `script-schema(name)`, `script-signals(name)` | The registry, read. An unknown name is an error listing the known ones. |
-| `script-check(s)` | Problems as strings: unknown scripts, props of the wrong type or outside their options, connections to missing entities. |
+| `script-check(s)` | Problems as strings: unknown scripts, props of the wrong type or outside their options, and signal connections that are unknown, dangling, duplicated, to the emitter itself, or to nobody (see Signals). |
 
 ## Hooks
 
@@ -124,15 +124,28 @@ it is data, written in the scene:
 - Without one, every other scripted entity whose script handles the
   signal, in run order (a broadcast).
 
-The editor's inspector shows a scripted entity's outgoing connections and
-who connects to it, as text; there is no visual signal editor yet.
+A connection is checked against the script's declared `"signals"` list
+when it declares one: a name it does not declare is a problem (a script
+that declares none may emit anything, and `script-init` records that as
+`nil`, not `[]`, in `s["scripts"]`). `script-check` and the editor also
+name connections to missing entities, the same target twice, a
+connection to the emitter itself, and an empty target list (which would
+deliver to nobody; remove the connection to broadcast). Connections are
+checked even on an entity with no script. Checking never rewrites the
+scene: delivery is as written, duplicates delivered once.
+
+The editor's inspector shows a scripted entity's outgoing connections as
+text (`opened>door1,door2; closed>door1`), who connects to it on a
+**From** row, and any of the problems above in red under **Signals** as
+soon as the text is edited; there is no visual signal editor yet.
 
 ## In the editor
 
 Select an entity and the inspector's Script section offers attach/detach
 and a menu of the registry's names (read from the hosted game's
 `s["scripts"]`, so the game must call `script-init`), the exported
-properties as controls, and the signal connections. Attaching writes
+properties as controls, and the signal connections (problems in red,
+incoming connections on the **From** row). Attaching writes
 `script:` (and the schema defaults into `props:`) into the scene file;
 detaching removes `script:` and `signals:` and leaves `props:`.
 `gay edit <dir> --cmd '{cmd: attach-script, id: door1, script: door}'`

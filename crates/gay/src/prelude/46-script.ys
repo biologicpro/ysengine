@@ -59,7 +59,10 @@ defn script-signals(name): vec(get(script-of(name) "signals" []))
 
 # Put the registry's names, schemas and signals into the state as data
 # (s["scripts"]), which is what the editor reads to offer attach menus and
-# property controls. Spawned ids and queued signals already there are kept.
+# property controls. A script that declares no "signals" list gets nil
+# there (not []), so a check can tell "emits undeclared signals" from
+# "declared, and emits none of these". Spawned ids and queued signals
+# already there are kept.
 # Call it in init; hot reload keeps the state, so a changed registry shows
 # up the next time the game starts (or call it again in update: it is cheap
 # and keeps the runtime parts).
@@ -69,7 +72,7 @@ defn script-init(s):
   info =: hash-map(
     "names" vec(sort(keys(reg)))
     "schemas" into({} map(\(vector(_ get(get(reg _) "props" {}))) keys(reg)))
-    "signals" into({} map(\(vector(_ vec(get(get(reg _) "signals" [])))) keys(reg)))
+    "signals" into({} map(\(vector(_ when(contains?(get(reg _) "signals") vec(get(get(reg _) "signals"))))) keys(reg)))
     "spawned" get(old "spawned" [])
     "queue" get(old "queue" []))
   =>: assoc(s "scripts" info)
@@ -111,9 +114,13 @@ defn script-impl-prop-value(spec v present?):
     else: v
 
 # Problems with the scripted entities in the state, as strings: unknown
-# scripts, props of the wrong type or outside their options, signal
-# connections to entities that are not there. Empty when all is well.
-# The editor shows these; script-spawn throws on an unknown script.
+# scripts, props of the wrong type or outside their options, and signal
+# connections that are unknown (not in the script's declared "signals",
+# when it declares them), dangling (to an entity that is not there),
+# duplicated, to the emitter itself, or to nobody. Connections are
+# checked even on an entity with no (or an unknown) script. Empty when
+# all is well. The editor shows these; script-spawn throws on an unknown
+# script.
 defn script-check(s):
   ents =: get(s "entities" {})
   reg =: script-registry()
@@ -122,17 +129,36 @@ defn script-check(s):
 defn script-impl-check-one(ents reg id):
   e =: get(ents id)
   name =: get(e "script")
-  cond:
-    nil?(name): vector()
-    not(string?(name)): vector(str("entity " pr-str(id) " - script must be a name, not " pr-str(name)))
-    not(contains?(reg name)): vector(str("entity " pr-str(id) " - no script " pr-str(name) "; scripts are " pr-str(vec(sort(keys(reg))))))
+  known? =: string?(name) && boolean(contains?(reg name))
+  probs =: vector()
+  probs =: if((some?(name) && not(string?(name))) vector(str("entity " pr-str(id) " - script must be a name, not " pr-str(name))) probs)
+  probs =: if((string?(name) && not(known?)) vector(str("entity " pr-str(id) " - no script " pr-str(name) "; scripts are " pr-str(vec(sort(keys(reg)))))) probs)
+  probs =: if(known? vec(concat(probs script-impl-check-props(id get(get(reg name) "props" {}) get(e "props" {})))) probs)
+  declared =: when((known? && boolean(contains?(get(reg name) "signals"))) vec(get(get(reg name) "signals")))
+  =>: vec(concat(probs script-impl-check-signals(ents id declared get(e "signals"))))
+
+defn script-impl-check-props(id schema props):
+  if map?(props):
+    then: vec(keep(\(script-impl-check-prop(id _ get(schema _) get(props _))) filter(\(contains?(props _)) keys(schema))))
+    else: vector(str("entity " pr-str(id) " - props must be a map, not " pr-str(props)))
+
+defn script-impl-check-signals(ents id declared conns):
+  if nil?(conns):
+    then: vector()
     else:
-      schema =: get(get(reg name) "props" {})
-      props =: get(e "props" {})
-      bad-props =: keep(\(script-impl-check-prop(id _ get(schema _) get(props _))) filter(\(contains?(props _)) keys(schema)))
-      conns =: get(e "signals" {})
-      bad-conns =: if(map?(conns) mapcat(fn([sig] keep(fn([t] when-not(contains?(ents t) str("entity " pr-str(id) " - signal " pr-str(sig) " connects to missing entity " pr-str(t)))) get(conns sig []))) keys(conns)) vector(str("entity " pr-str(id) " - signals must be a map of signal to entity ids")))
-      =>: vec(concat(bad-props bad-conns))
+      if not(map?(conns)):
+        then: vector(str("entity " pr-str(id) " - signals must be a map of signal to entity ids"))
+        else: vec(mapcat(fn([sig] script-impl-check-conn(ents id declared sig get(conns sig))) sort(keys(conns))))
+
+defn script-impl-check-conn(ents id declared sig targets):
+  probs =: if((boolean(declared) && not(some(\(_ == sig) declared))) vector(str("entity " pr-str(id) " - signal " pr-str(sig) " is not declared by its script (declared " pr-str(declared) ")")) vector())
+  if not(sequential?(targets)):
+    then: conj(probs str("entity " pr-str(id) " - signal " pr-str(sig) " must connect to a list of entity ids, not " pr-str(targets)))
+    else:
+      probs =: if(empty?(targets) conj(probs str("entity " pr-str(id) " - signal " pr-str(sig) " connects to nobody (remove it to broadcast)")) probs)
+      probs =: vec(concat(probs keep(fn([t] when-not(contains?(ents t) str("entity " pr-str(id) " - signal " pr-str(sig) " connects to missing entity " pr-str(t)))) distinct(targets))))
+      probs =: vec(concat(probs keep(fn([t] when((count(filter(\(_ == t) targets)) > 1) str("entity " pr-str(id) " - signal " pr-str(sig) " connects to " pr-str(t) " more than once"))) distinct(targets))))
+      =>: if(some(\(_ == id) targets) conj(probs str("entity " pr-str(id) " - signal " pr-str(sig) " connects to itself")) probs)
 
 defn script-impl-check-prop(id field spec v):
   spec =: if(map?(spec) spec hash-map("default" spec))
@@ -145,6 +171,7 @@ defn script-impl-check-prop(id field spec v):
     (type == "boolean") && not(boolean?(v)): str("entity " pr-str(id) " - prop " pr-str(field) " must be true or false, not " pr-str(v))
     (type == "string") && not(string?(v)): str("entity " pr-str(id) " - prop " pr-str(field) " must be a string, not " pr-str(v))
     (type == "color") && not(string?(v)): str("entity " pr-str(id) " - prop " pr-str(field) " must be a colour string, not " pr-str(v))
+    (type == "vector") && not(sequential?(v) && every?(number? v)): str("entity " pr-str(id) " - prop " pr-str(field) " must be a list of numbers, not " pr-str(v))
     else: nil
 
 # Queue a signal from entity `from`: {"name" "from" "data"}. Delivered at

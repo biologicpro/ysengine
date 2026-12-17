@@ -9,6 +9,17 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- **Signal connections are checked**: `script-check` and the editor's
+  **Check scripts** now name signal connections whose name the script
+  does not declare in its `"signals"` list (a script declaring none may
+  emit anything), connections to missing entities, the same target
+  twice, a connection to the emitter itself, and an empty target list -
+  even on an entity with no script. The inspector shows them in red
+  under **Signals** as soon as the connections text is edited, an
+  unknown script stays visible in the attach menu instead of reading as
+  "(none)", and a **From** row shows who connects to the selected
+  entity. Nothing is rewritten: delivery is as written.
+
 - Editor physics preview runs entity scripts: **Preview** (now in 2D
   scenes too) opens a second hosted copy of the game with the scene as
   written (unsaved edits included), a fixed seed and no input, and

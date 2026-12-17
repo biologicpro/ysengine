@@ -363,7 +363,7 @@ defn ed-field-row(ctx ui i row):
       body =: get(m "body")
       text =: if(map?(body) ed-clip(clojure::string/join(", " map(\(str(key(_) " " ed-value-text(val(_)))) sort-by(key body))) 40) "none (the physics tool adds one)")
       ui-label: ui text x (y + 8) {"color" DIM "size" 13}
-    some(\(_ == kind) ["script" "sprop" "signals" "script-buttons"]): ed-script-row(ctx ui i row)
+    some(\(_ == kind) ["script" "sprop" "signals" "signal-problems" "signal-in" "script-buttons"]): ed-script-row(ctx ui i row)
     (kind == "buttons"):
       ui =: ui-button(ui "dup" [x (y + 4) 100 28] "Duplicate")
       ui-button: ui "del" [(x + 108) (y + 4) 80 28] "Delete"

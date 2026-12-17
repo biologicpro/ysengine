@@ -130,9 +130,11 @@ with the command's reply.
   [YS script](prelude/script.md): a menu of the game's registered scripts
   (read from the running game, so hot reloads show), one control per
   exported prop from the script's schema, the signal connections as text
-  (`opened>door1,door2; closed>door1`), **Open code** to jump to the
-  script in the Code tool, and **Check scripts** for unknown scripts, bad
-  props and connections to missing entities. The panel scrolls when it
+  (`opened>door1,door2; closed>door1`) with unknown, dangling, duplicate,
+  self and empty connections in red under **Signals** (and named in the
+  message when the text is edited), who connects to it on a **From**
+  row, **Open code** to jump to the script in the Code tool, and **Check
+  scripts** for unknown scripts, bad props and bad connections. The panel scrolls when it
   doesn't fit.
 - **Toolbar**: Play runs the game with your keys and mouse (with the scene as
   edited, saved or not), and Stop goes back to the scene. **Movie** (while it
@@ -969,7 +971,7 @@ stderr). A `tag` in a command comes back in its reply.
 | `{cmd: view-3d, cut: true, cut-y: 2.5, bright: true}` | the 3D tool's view: Cut above y (`cut`, at `cut-y`), Full bright (`bright`), gizmo `mode` (move/rotate/scale), `space` (world/local), `ortho`, and the snap steps `snap-move`/`snap-angle`/`snap-scale` (remembered between sessions), each optional; a `shot` with the `3d` tool on shows them. Replies the whole view |
 | `{cmd: attach-script, id: door1, script: door}` | attach a script (null detaches), filling prop defaults; replies `id` and `script` |
 | `{cmd: scripts}` | the game's registered scripts, schemas and signals, as the editor last heard |
-| `{cmd: script-check}` | replies `problems`: unknown scripts, bad props, dangling signal connections |
+| `{cmd: script-check}` | replies `problems`: unknown scripts, bad props, and unknown, dangling, duplicate, self or empty signal connections |
 | `{cmd: auto-collider, id: crate1, kind: hull}` | generate a collider from the entity's mesh (box, ball, capsule, hull, mesh) |
 | `{cmd: physics-preview, action: step}` | the physics preview (2D and 3D, scripts included): on, off, play, pause, step, reset; replies the preview state without its poses |
 | `{cmd: preview-camera}` | the view shows what the scene camera shows at the start, as Preview camera does (so a `shot` after shows it); `home: true` goes back. Replies `view` |
