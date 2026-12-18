@@ -1,0 +1,7 @@
+# A patrolling crate as a prefab: look, body, script and default props
+# travel together; a scene instance overrides what it needs (patrol1 in
+# scenes/yard.yaml overrides span).
+look: {mesh: crate}
+body: {type: kinematic, shape: box, size: [1, 1, 1]}
+script: patrol
+props: {speed: 0.6, span: 2}

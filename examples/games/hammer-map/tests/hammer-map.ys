@@ -1,0 +1,74 @@
+# Hammer-map tests: run with `gay test examples/games/hammer-map`.
+# The .map parser, the converted real map, and the event triggers
+# (exploding door + sound, chime, scene change).
+
+sample =: str(
+  "{\n\"classname\" \"worldspawn\"\n"
+  "{\n( 0 0 0 ) ( 64 0 0 ) ( 0 64 0 ) e8/floor 0 0 0 1 1\n"
+  "( 0 0 64 ) ( 0 64 64 ) ( 64 0 64 ) e8/floor 0 0 0 1 1\n}\n}\n"
+  "{\n\"classname\" \"info_player_deathmatch\"\n\"origin\" \"32 32 32\"\n}\n"
+  "{\n\"classname\" \"trigger_multiple\"\n\"targetname\" \"door1\"\n\"target\" \"door2\"\n}\n")
+parsed =: parse-map(sample)
+
+s0 =: test-init(7)
+entities =: get(s0 "entities")
+brushes =: scene-find(s0 "brush")
+triggers =: scene-find(s0 "trigger")
+night =: engine-split(load-scene(s0 "dm17ish-night")).0
+
+# Walk into each demo trigger: place the player on it and step.
+door-trig =: scene-entity(s0 "trigger-door")
+exploded =: test-step(assoc(s0 "player-pos" door-trig.pos) {})
+chime-trig =: scene-entity(s0 "trigger-chime")
+chimed =: test-effects(assoc(s0 "player-pos" chime-trig.pos) {})
+scene-trig =: scene-entity(s0 "trigger-scene")
+changed =: test-step(assoc(s0 "player-pos" scene-trig.pos) {})
+
+# Mouse look: drag (unlocked) and locked motion both turn/pitch.
+dragged =: test-run(s0 [{"pressed" ["mouse-left"]}
+  {"keys" ["mouse-left"] "mouse" {"dx" 100 "dy" 40}}
+  {"released" ["mouse-left"]}])
+dragged-r =: test-run(s0 [{"pressed" ["mouse-right"]}
+  {"keys" ["mouse-right"] "mouse" {"dx" -100}}
+  {"released" ["mouse-right"]}])
+locked-turn =: test-step(s0 {"mouse" {"locked" true "dx" 100 "dy" 40}})
+still =: test-step(s0 {"mouse" {"dx" 100}})
+
+# Performance shape: static entities carry no script (script-step
+# only runs triggers/pickups/player/door/crates), and the view
+# batches all static geometry into one meshes command.
+scripted =: filter(fn([e] get(e "script")) vals(entities))
+view-cmds =: view(s0)
+batch-cmds =: filter(fn([c] get(c "meshes")) view-cmds)
+
+
+=>: check(
+  expect("parser counts entities" get(parsed "entities") 3)
+  expect("parser reads classnames" get(parsed "classnames")
+    ["worldspawn" "info_player_deathmatch" "trigger_multiple"])
+  expect("parser counts brush planes" get(parsed "planes") 2)
+  expect("parser reads target/targetname" get-in(parsed ["keyvalues" "target"]) "door2")
+  expect("registry is in the state for the editor"
+    get-in(s0 ["scripts" "names"])
+    ["brush" "crate" "door" "lamp" "marker" "pickup" "player" "spawn" "trigger"])
+  expect("converted map entity count" count(entities) 407)
+  expect("brush + patch entities (trigger brushes tagged trigger)" count(brushes) 241)
+  truthy("demo and map triggers exist" fn([n] (n >= 20)) count(triggers))
+  expect("script-check is clean" script-check(s0) [])
+  expect("night scene loads" get(night "scene-name") "dm17ish-night")
+  expect("night script-check is clean" script-check(night) [])
+  expect("door trigger explodes" get(exploded "message") "The door exploded!")
+  truthy("explosion is showing" fn([b] boolean(b)) get(exploded "explosion"))
+  truthy("chime trigger plays a sound"
+    fn([fxs] some(fn([f] (get(f "sound") == "chime")) fxs)) chimed)
+  expect("scene trigger changes scene" get(changed "scene-name") "dm17ish-night")
+  truthy("drag turns yaw" fn([v] (v > (get(s0 "yaw") + 0.2))) get(dragged "yaw"))
+  truthy("drag pitches" fn([v] (v < -0.05)) get(dragged "pitch"))
+  truthy("right drag turns left" fn([v] (v < (get(s0 "yaw") - 0.2))) get(dragged-r "yaw"))
+  truthy("locked motion turns yaw" fn([v] (v > (get(s0 "yaw") + 0.2))) get(locked-turn "yaw"))
+  expect("plain motion without drag does not turn" get(still "yaw") get(s0 "yaw"))
+  truthy("scripted entities are only the live ones" fn([n] (n < 100)) count(scripted))
+  expect("static geometry is one batch" count(batch-cmds) 1)
+  expect("batch holds every brush" get-in(s0 ["static" "count"]) 241)
+  truthy("view commands are far fewer than entities"
+    fn([n] (n < 200)) count(view-cmds)))

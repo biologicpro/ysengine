@@ -924,13 +924,13 @@ fn camera3d_fog_parses() {
 
 /// A mesh question about a hosted game's mesh by its `host-asset` name
 /// (`"g:crate"` here, `"game:crate"` in the editor) answers from that
-/// game's files: bounds and triangles of the real `games/scriptyard`
+/// game's files: bounds and triangles of the real `examples/games/scriptyard`
 /// crate, headless through `MeshFiles` mounts. A built-in mesh of the
 /// hosted game answers too, and an unhosted `id:name` stays an error
 /// naming the mesh, not a read of the wrong folder.
 #[test]
 fn mesh_questions_about_a_hosted_games_mesh() {
-    let scriptyard = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/scriptyard");
+    let scriptyard = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/games/scriptyard");
     let hosted = hosted_one(json!([]));
     let mut files = MeshFiles::of_dir_with_mounts(&scriptyard.join("no-such-editor"), vec![("g".to_string(), scriptyard.clone())]);
     let view: Vec<Value> = Vec::new();

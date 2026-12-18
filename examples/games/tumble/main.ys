@@ -1,0 +1,217 @@
+!ys-0
+
+# TUMBLE: 2D rigid-body physics from 35-physics.ys (Rapier, in the engine).
+# Run and jump with a character body, knock crates around, cross a bridge
+# of hinged planks, and dodge a pendulum.
+# Arrows/WASD: move, space/up: jump, click: drop a crate or ball,
+# right click: blast, R: reset. Online (--net), player 1 runs the hero and
+# everyone drops crates.
+
+W =: 640
+H =: 360
+HELP =:: 'arrows: run   space: jump   click: drop   right click: blast   r: reset'
+HERO =:: '#f0e6d2'
+
+defn config()::
+  title: Tumble
+  about: '2D physics: arrows run, space jumps, click drops a crate or ball, right click blasts, R resets.'
+  width:: W
+  height:: H
+  tick-rate: 60
+  background: '#14161f'
+  netcode: rollback  # online: run ahead on guesses, re-run when wrong (docs/multiplayer.md#rollback)
+
+# --- the level lives in scenes/level.yaml (with prefabs/*.yaml): every
+# body, its look and the joints. scene-spawn adds the bodies and joints;
+# saving the file while the game runs moves them (scene-edited, prelude).
+
+defn level(s env-or-state):
+  world =: phys-world({"gravity" [0 900] "unit" 32})
+  r =: engine-split(scene-spawn(s scene-file(env-or-state "level")))
+  apply fx: r.0 world r.1
+
+defn fresh(seed)::
+  seed:: seed
+  vy: 0
+  next: 1
+  blast: null
+  blast-at: [0, 0]
+  boom: 0
+  flash: {}
+
+defn init(env): level(fresh(env.seed) env)
+
+# --- update
+
+defn key?(in & ks): boolean(some(\(get(in.keys _1)) ks))
+
+defn press?(in & ks): boolean(some(\(get(in.pressed _1)) ks))
+
+HERO-BINDS =:: {"jump": ["space", "up", "w"]}
+
+# Gravity by hand for the character; it jumps only from the ground. A jump
+# pressed up to 0.12 s before landing still jumps (action-buffered?), and so
+# does one up to 0.1 s after running off a ledge (grace?, coyote time).
+defn hero-move(s in):
+  dir =: if(key?(in "right" "d") 1 0) - if(key?(in "left" "a") 1 0)
+  ground =: phys-grounded?(s "hero")
+  act =: input-actions(in HERO-BINDS s.act)
+  s =: grace-tick(s "ground" ground in.dt)
+  jump =: action-buffered?(act "jump" 0.12) && grace?(s "ground" 0.1)
+  act =: if(jump action-consume(act "jump") act)
+  s =: if(jump grace-end(s "ground") s)
+  vy =: if((ground && (s.vy > 0)) 60 s.vy)
+  vy =: if(jump -430 vy)
+  vy =: min((vy + (900 * in.dt)) 700)
+  step =: vector((dir * 150 * in.dt) (vy * in.dt))
+  =>: vector(assoc(s "vy" vy "act" act) phys-move("hero" step {"push" 2}))
+
+# A ray from the hero toward the mouse, answered next update.
+defn aim(s in):
+  h =: phys-body(s "hero")
+  when h:
+    dx =: in.mouse.x - h.x
+    dy =: in.mouse.y - h.y
+    d =: max(clojure::math/sqrt((dx * dx) + (dy * dy)) 1)
+    to =: vector((h.x + ((dx / d) * 500)) (h.y + ((dy / d) * 500)))
+    =>: phys-ray("aim" vector(h.x h.y) to {"exclude" ["hero"]})
+
+# A dropped crate or ball: an entity like the ones in the scene file.
+defn dropped(id x y):
+  crate =: even?(id)
+  body =: if(crate {"shape" "box" "size" [22 22] "density" 0.002 "friction" 0.7}
+    {"shape" "ball" "radius" 9 "density" 0.002 "restitution" 0.5})
+  look =: if(crate {"rect" [22 22] "color" "#b07a45"} {"circle" 9 "color" "#c08ae0"})
+  =>: hash-map("id" id "pos" vector(x y) "body" body "look" look)
+
+# Click: a crate or a ball, taking turns, with a number for an id.
+defn spawn(s in):
+  id =: s.next
+  e =: dropped(id in.mouse.x in.mouse.y)
+  s2 =: merge(s {"next" (id + 1) "entities" assoc(s.entities id e)})
+  =>: vector(s2 phys-add(id assoc(e.body "pos" e.pos)))
+
+# Right click asks which bodies are near; the next update kicks them away.
+defn blast-ask(s in):
+  at =: vector(in.mouse.x in.mouse.y)
+  s2 =: merge(s {"blast" at "blast-at" at "boom" 0.25})
+  =>: vector(s2 phys-area("blast" {"shape" "ball" "radius" 90 "pos" at}))
+
+defn kick(s id):
+  b =: phys-body(s id)
+  c =: s.blast
+  dx =: b.x - c.0
+  dy =: (b.y - c.1) - 20
+  d =: max(clojure::math/sqrt((dx * dx) + (dy * dy)) 1)
+  k =: 700 * max((1 - (d / 110)) 0.2)
+  =>: phys-set(id {"vel" vector((b.vx + ((dx / d) * k)) (b.vy + ((dy / d) * k)))})
+
+# Bodies without a type are dynamic (fixed walls and the hero are not).
+defn dynamic?(s id):
+  e =: scene-entity(s id)
+  =>: boolean(e && nil?(get-in(e ["body" "type"])))
+
+defn blast-kicks(s):
+  if s.blast:
+    then:
+      ids =: filter(partial(dynamic? s) phys-area-hits(s "blast"))
+      =>: vector(assoc(s "blast" nil) mapv(partial(kick s) ids))
+    else: vector(s [])
+
+# Whatever the pendulum bob hits flashes for a moment.
+defn fade(dt entry):
+  t =: second(entry)
+  when (t > dt):
+    vector: first(entry) (t - dt)
+
+defn flashes(s in):
+  f =: reduce(fn([m id] assoc(m id 0.3)) s.flash phys-touched(s "bob"))
+  =>: assoc(s "flash" into({} keep(partial(fade in.dt) f)))
+
+defn click(s in):
+  cond:
+    get(in.pressed "mouse-left"): spawn(s in)
+    get(in.pressed "mouse-right"): blast-ask(s in)
+    else: vector(s nil)
+
+# Every player's clicks, in player order (online, everyone drops crates).
+defn click-into(acc p):
+  s e =: click(first(acc) p)
+  =>: vector(s conj(second(acc) e))
+
+defn clicks(s in): reduce(click-into vector(s []) net-inputs(in))
+
+# Online, player 1 runs the hero and resets; alone, that is you.
+defn play(s in):
+  p =: net-input(in 0)
+  s =: flashes(s in)
+  s =: assoc(s "boom" max((s.boom - in.dt) 0))
+  s kicks =: blast-kicks(s)
+  s move =: hero-move(s p)
+  s extra =: clicks(s in)
+  =>: apply(fx s remove(nil? concat([move aim(s p)] extra kicks)))
+
+defn update(s in):
+  s =: phys-sync(s in)
+  # R starts over from the scene file as it is now (live edits included).
+  if press?(net-input(in 0) "r"): level(fresh(s.seed) s) play(s in)
+
+# --- view
+
+defn turn(b p):
+  c =: clojure::math/cos(b.rot)
+  sn =: clojure::math/sin(b.rot)
+  =>: vector((b.x + ((p.0 * c) - (p.1 * sn))) (b.y + ((p.0 * sn) + (p.1 * c))))
+
+defn draw-ball(b r color):
+  vector: merge(phys-circle(b r) {"color" color}) merge(phys-spoke(b r) {"color" "#00000060" "width" 2})
+
+# A box with a darker inset, so stacked crates read as separate.
+defn draw-box(b w h dyn color):
+  inset =: if(dyn 3 0)
+  =>: vector(merge(phys-rect(b w h) {"color" color})
+        merge(phys-rect(b (w - (2 * inset)) (h - (2 * inset))) {"color" "#00000030"}))
+
+# An entity's look (rect, circle or poly) drawn where its body is now.
+defn draw-body(s entry):
+  id =: first(entry)
+  lk =: get(second(entry) "look")
+  b =: phys-body(s id)
+  color =: if(get(s.flash id) "#ffffff" get(lk "color"))
+  when (b && lk):
+    cmds =:
+      cond:
+        get(lk "rect"): draw-box(b lk.rect.0 lk.rect.1 dynamic?(s id) color)
+        get(lk "circle"): draw-ball(b lk.circle color)
+        else: vector({"poly" mapv(partial(turn b) lk.poly) "color" color})
+    # The entity's id, so picks (an editor's too) can tell what is where.
+    mapv: \(assoc(_1 "id" id)) cmds
+
+defn hero-view(s):
+  h =: phys-body(s "hero")
+  when h:
+    vector: merge(phys-rect(h 16 28) {"color" HERO}) {"rect" [(h.x + 1) (h.y - 9) 4 4] "color" "#14161f"}
+
+defn aim-view(s):
+  h =: phys-body(s "hero")
+  hit =: phys-hit(s "aim")
+  when (h && hit):
+    p =: hit.point
+    =>: vector({"line" [h.x h.y p.0 p.1] "color" "#ff5a5a50" "width" 1} {"circle" [p.0 p.1 3] "color" "#ff5a5a"})
+
+defn rod-view(s):
+  p =: phys-body(s "pin")
+  b =: phys-body(s "bob")
+  when (p && b):
+    =>: vector({"line" [p.x p.y b.x b.y] "color" "#8890a8" "width" 2})
+
+defn boom-view(s):
+  when (s.boom > 0):
+    a =: s.blast-at
+    =>: vector({"circle" [a.0 a.1 (90 * (1 - (s.boom * 3)))] "fill" false "line" 2 "color" "#ffd23d"})
+
+defn view(s):
+  n =: count(phys-bodies(s))
+  info =: hash-map("text" str(n " bodies") "x" 16 "y" 12 "size" 1.5 "color" "#8a91a3")
+  help =: hash-map("text" HELP "x" 16 "y" 34 "size" 1 "color" "#8a91a3")
+  =>: concat(rod-view(s) mapcat(partial(draw-body s) s.entities) hero-view(s) aim-view(s) boom-view(s) [info help])

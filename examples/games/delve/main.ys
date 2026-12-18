@@ -1,0 +1,395 @@
+!ys-0
+
+# DELVE: a small turn-based dungeon crawl written only in YAMLScript.
+#
+# Move with the arrow keys or WASD; walk into a monster to attack it.
+# Space waits a turn. Collect gold ($), drink potions (!), and take the
+# stairs (>) down. Reach the bottom of level 6 to win. R restarts.
+# Levels 1-3 are drawn by hand below; 4-6 are made from the seed by the
+# procgen package (requires: [procgen], docs/plugins/procgen.md).
+# M turns the music on and off; V steps the volume down (and back to full).
+# Both are saved, and init sets them again with the volume effect.
+#
+# config() sets tick-rate to 0, so the engine calls update only on
+# key presses: one key press is one turn.
+
+T =: 40              # tile size (px)
+COLS =: 16
+ROWS =: 11
+HUD =: 150
+
+# Levels are plain text. # wall, @ start, > stairs, $ gold, ! potion,
+# g goblin, O ogre. Anything else is floor.
+LEVELS =::
+- |
+  ################
+  #@.....#.......#
+  #..$...#...g...#
+  #......+.......#
+  #####.##.......#
+  #.....######+###
+  #.g............#
+  #.....#....!...#
+  #..$..#.g......#
+  #.....#.......>#
+  ################
+- |
+  ################
+  #>.....#.....$.#
+  #......#.g.....#
+  #..g...+.......#
+  ###+####...O...#
+  #......#.......#
+  #.$....####+####
+  #......!.......#
+  #.g....#...g..$#
+  #......#......@#
+  ################
+- |
+  ################
+  #@....#....$...#
+  #.....+..g.....#
+  #.!...#........#
+  ###+#######+####
+  #..O....#..g..$#
+  #.......+......#
+  #.g..$..#####+##
+  #.......#..!...#
+  #...g...#..O..>#
+  ################
+
+# How deep the dungeon goes: past the hand-made LEVELS, the rest are made.
+DEPTH =: 6
+
+# Sheet indices in assets/tiles.png (40x40 tiles) for each map character.
+TILES =:: {".": 0, "#": 1, ">": 2, "+": 3}
+
+KINDS =::
+  g: {name: goblin, hp: 3, lo: 1, hi: 2, color: '#e0604f'}
+  O: {name: ogre, hp: 7, lo: 2, hi: 4, color: '#b77cff'}
+
+defn config()::
+  title: Delve (YAMLScript)
+  about: 'A turn-based dungeon crawl: arrow keys move and attack, space waits, R restarts.'
+  width:: COLS * T
+  height:: (ROWS * T) + HUD
+  tick-rate: 0
+  background: '#0b0c12'
+  requires: [procgen]
+
+#----------------------------------------------------------------------- setup
+
+# The player's sound settings: levels for the volume effect.
+SETTINGS =:: {"master": 1, "music": 1}
+
+defn init(env):
+  settings =: load-save(env SETTINGS "settings")
+  fx: new-game(env.seed settings) set-volume(settings)
+
+defn new-game(seed settings):
+  s =::
+    seed:: seed
+    settings:: settings
+    hp: 12
+    max-hp: 12
+    gold: 0
+    turn: 0
+    kills: 0
+    mode: play
+    log: [You descend into the dungeon.]
+    sfx: []
+  load-level: s 0
+
+# The level's grid (see the tilemap prelude module). Monsters, items and
+# the start become floor once they are read out of it.
+defn load-level(s n):
+  grid s =: level-grid(s n)
+  start =: tilemap-find(grid "@").first()
+  enemies =:
+    for c tilemap-find(grid \(KINDS.get(_)))::
+      x:: c.0
+      y:: c.1
+      kind:: tile-at(grid c.0 c.1)
+      hp:: KINDS.get(tile-at(grid c.0 c.1)).hp
+  items =:
+    for c tilemap-find(grid ["$" "!"])::
+      x:: c.0
+      y:: c.1
+      kind:: if((tile-at(grid c.0 c.1) == "$") "gold" "potion")
+  merge s::
+    level:: n
+    map:: reduce(\(tile-set(_1 _2.0 _2.1 ".")) grid tilemap-find(grid \(not(contains?(TILES _)))))
+    px:: start.0
+    py:: start.1
+    enemies:: vec(enemies)
+    items:: vec(items)
+
+# A level's grid: a hand-made one, or past those one made by the procgen
+# package. Made levels roll on their own "level" stream (roll-on), so the
+# fights and loot keep their rolls and the same seed makes the same levels.
+# Returns [grid state].
+defn level-grid(s n):
+  if (n < LEVELS.count()):
+    then: vector(tilemap-parse(LEVELS.nth(n)) s)
+    else: roll-on(s "level" make-level n)
+
+# A made level: rooms and halls, then a cave, then a dug-out maze. The
+# player starts on a random floor cell and the stairs go on the floor cell
+# farthest from it (the last one a flood fill reaches). Monsters and items
+# are scattered away from the start, apart from each other.
+defn make-level(st n):
+  g st =: carve-level(st (n - LEVELS.count()))
+  floor =: grid-where(g \(_ == "."))
+  start st =: roll-pick(st floor)
+  stairs =: last(grid-flood(g start \(_ != "#")))
+  open =: filterv(\((_ != stairs) && (dist2(_ start) >= 16)) floor)
+  foes st =: procgen-scatter(st open n 3)
+  left =: remove(\(contains?(set(foes) _)) open)
+  loot st =: procgen-scatter(st left 3 2)
+  marks =: concat([[start "@"] [stairs ">"]] map-indexed(\(vector(_2 if((_1 == 0) "O" "g"))) foes) map-indexed(\(vector(_2 if((_1 == 0) "!" "$"))) loot))
+  =>: vector(reduce(\(grid-set(_1 _2.0 _2.1)) g marks) st)
+
+defn carve-level(st k):
+  cond:
+    (k == 0): rooms-level(st)
+    (k == 1): procgen-caves(st COLS ROWS {"fill" 0.4 "steps" 3 "keep" "connect"})
+    else: procgen-walk(st COLS ROWS {"ratio" 0.5})
+
+defn rooms-level(st):
+  d st =: procgen-rooms(st COLS ROWS {"min-room" 3 "depth" 3})
+  =>: vector(d.grid st)
+
+defn dist2(a b):
+  dx =: a.0 - b.0
+  dy =: a.1 - b.1
+  =>: (dx * dx) + (dy * dy)
+
+#---------------------------------------------------------------------- update
+
+defn update(s in):
+  s =: assoc(s "sfx" [])
+  before =: s.settings
+  s =: settings-keys(s in)
+  s =:
+    cond:
+      s.mode == "play": play-turn(s in)
+      in.pressed.r: new-game(s.seed s.settings)
+      else: s
+  # Changed settings: set the levels and save them.
+  vol =: if((s.settings == before) [] [set-volume(s.settings) save-effect(s.settings "settings")])
+  # The music effect is sent every turn; the engine only starts it once.
+  apply fx: dissoc(s "sfx") play-music("ambient" 0.5) concat(s.sfx.map(\(play-sound(_))) vol)
+
+# M: music on or off. V: master volume 100%, 75%, 50%, 25%, 0%, then 100% again.
+defn settings-keys(s in):
+  st =: s.settings
+  cond:
+    in.pressed.m: assoc-in(s ["settings" "music"] if((st.music > 0) 0 1))
+    in.pressed.v: assoc-in(s ["settings" "master"] if((st.master <= 0) 1 (st.master - 0.25)))
+    else: s
+
+defn play-turn(s in):
+  p =: in.pressed
+  dir =:
+    cond:
+      p.left || p.a: vector(-1 0)
+      p.right || p.d: vector(1 0)
+      p.up || p.w: vector(0 -1)
+      p.down || p.s: vector(0 1)
+      p.space: vector(0 0)
+      else: nil
+  if dir: take-turn(s dir) s
+
+defn take-turn(s dir):
+  x =: s.px + dir.0
+  y =: s.py + dir.1
+  foe =: enemy-at(s x y)
+  cond:
+    (dir.0 == 0) && (dir.1 == 0): enemies-act(tick(s))
+    foe: enemies-act(tick(attack(s foe)))
+    wall?(s x y): s      # bumping a wall costs no turn
+    else: enemies-act(tick(arrive(merge(s {"px" x "py" y}))))
+
+defn tick(s): assoc(s "turn" (s.turn + 1))
+
+#------------------------------------------------------------------- the world
+
+defn tile(s x y): tile-at(s.map x y)
+defn wall?(s x y): tile-solid?(s.map x y "#")
+
+defn enemy-at(s x y): find-index(s.enemies where("x" x "y" y))
+
+defn item-at(s x y): find-index(s.items where("x" x "y" y))
+
+defn free?(s x y):
+  not: wall?(s x y) || enemy-at(s x y) || ((x == s.px) && (y == s.py))
+
+defn log-say(s msg): assoc(s "log" push-capped(s.log msg 4))
+defn sfx(s name): assoc(s "sfx" conj(s.sfx name))
+
+# Roll an integer in lo..hi using the seed in the state.
+defn dice(s lo hi): roll-int(s lo hi)
+
+#----------------------------------------------------------------- the player
+
+defn attack(s i):
+  dmg s =: dice(s 1 (2 + s.level))
+  e =: s.enemies.nth(i)
+  name =: KINDS.get(e.kind).name
+  hp =: e.hp - dmg
+  if hp > 0:
+    then: sfx(log-say(assoc-in(s ["enemies" i "hp"] hp) "You hit the $name for $dmg.") "hit")
+    else:
+      s2 =::
+        enemies:: remove-at(s.enemies i)
+        kills:: s.kills + 1
+      sfx: log-say(merge(s s2) "You slay the $name!") "kill"
+
+defn arrive(s):
+  i =: item-at(s s.px s.py)
+  s =:
+    if i: pick-up(s i) s
+  if tile(s s.px s.py) == ">": descend(s) s
+
+defn pick-up(s i):
+  item =: s.items.nth(i)
+  s =: assoc(s "items" remove-at(s.items i))
+  if item.kind == "gold":
+    then:
+      amount s =: dice(s 5 15)
+      sfx: log-say(assoc(s "gold" (s.gold + amount)) "You find $amount gold.") "coin"
+    else:
+      sfx: log-say(assoc(s "hp" min(s.max-hp (s.hp + 5))) "You drink a potion. You feel better.") "potion"
+
+defn descend(s):
+  next =: s.level + 1
+  if next >= DEPTH:
+    then: sfx(log-say(assoc(s "mode" "won") "You escape with $(s.gold) gold!") "win")
+    else:
+      s2 =: assoc(load-level(s next) "fresh" true)
+      sfx: log-say(s2 "You go down to level $(next + 1).") "stairs"
+
+#----------------------------------------------------------------- the enemies
+
+defn enemies-act(s):
+  # Monsters on a new level wait one turn.
+  if s.fresh:
+    then: dissoc(s "fresh")
+    else: reduce(enemy-act s range(count(s.enemies)))
+
+defn enemy-act(s i):
+  e =: s.enemies.nth(i)
+  dx =: s.px - e.x
+  dy =: s.py - e.y
+  dist =: abs(dx) + abs(dy)
+  cond:
+    s.mode != "play": s
+    dist == 1: enemy-attack(s e)
+    dist <= 6: enemy-move(s i e dx dy)
+    else: s
+
+defn enemy-attack(s e):
+  k =: KINDS.get(e.kind)
+  r s =: roll(s)
+  if r < 0.7:
+    then:
+      dmg s =: dice(s k.lo k.hi)
+      hp =: s.hp - dmg
+      if hp > 0:
+        then: sfx(log-say(assoc(s "hp" hp) "The $(k.name) hits you for $dmg.") "hurt")
+        else: sfx(log-say(merge(s {"hp" 0 "mode" "dead"}) "The $(k.name) kills you...") "die")
+    else: log-say(s "The $(k.name) misses.")
+
+defn enemy-move(s i e dx dy):
+  h =: vector(sign(dx) 0)
+  v =: vector(0 sign(dy))
+  steps =: if((abs(dx) >= abs(dy)) vector(h v) vector(v h))
+  ok =: first(filter(\(free?(s (e.x + _.0) (e.y + _.1))) steps))
+  if ok: assoc-in(s ["enemies" i] merge(e {"x" (e.x + ok.0) "y" (e.y + ok.1)})) s
+
+#------------------------------------------------------------------------ view
+
+defn view(s):
+  concat:
+    tiles(s)
+    items-view(s)
+    enemies-view(s)
+    player-view(s)
+    hud(s)
+    banner(s)
+
+# The whole map is one tilemap command, drawn as a single batch.
+defn tiles(s):
+  vector: tilemap-view(s.map {"sheet" "tiles" "tile" T "tiles" TILES})
+
+defn glyph(ch x y color):
+  hash-map("text" ch "x" ((x * T) + 8) "y" ((y * T) + 8) "size" 3 "color" color)
+
+defn items-view(s):
+  for i s.items:
+    if i.kind == "gold":
+      then: glyph("$" i.x i.y "#ffd75e")
+      else: glyph("!" i.x i.y "#ff7fbf")
+
+defn enemies-view(s):
+  mapcat _ s.enemies:
+    fn(e):
+      k =: KINDS.get(e.kind)
+      vector:
+        hash-map("circle" vector(((e.x * T) + 20) ((e.y * T) + 20) 17) "color" "#00000066")
+        glyph(e.kind e.x e.y k.color)
+        hash-map("rect" vector(((e.x * T) + 4) ((e.y * T) + 35) (32 * (e.hp / k.hp)) 3) "color" k.color)
+
+defn player-view(s):
+  vector:
+    hash-map("circle" vector(((s.px * T) + 20) ((s.py * T) + 20) 18) "color" "#5fd3ff33")
+    glyph("@" s.px s.py if((s.mode == "dead") "#666666" "#5fd3ff"))
+
+defn hud(s):
+  top =: ROWS * T
+  bar =: 200 * (s.hp / s.max-hp)
+  concat:
+    vector:
+      hash-map("rect" vector(0 top (COLS * T) HUD) "color" "#11131c")
+      hash-map("text" "HP" "x" 16 "y" (top + 14) "size" 2 "color" "#c8d0e0")
+      hash-map("rect" vector(56 (top + 12) 200 20) "color" "#3a1f28")
+      hash-map("rect" vector(56 (top + 12) bar 20) "color" "#e0604f")
+      hash-map("text" "$(s.hp)/$(s.max-hp)" "x" 64 "y" (top + 14) "size" 2 "color" "#ffffff")
+      hash-map("text" "GOLD $(s.gold)" "x" 290 "y" (top + 14) "size" 2 "color" "#ffd75e")
+      hash-map("text" "DEPTH $(s.level + 1)" "x" 470 "y" (top + 14) "size" 2 "color" "#9fb4ff")
+      hash-map("text" sound-line(s.settings) "x" ((COLS * T) - 16) "y" (top + 124) "size" 1 "align" "right" "color" "#7d859c")
+    map-indexed _ s.log:
+      fn(i line):
+        shade =: if((i == (count(s.log) - 1)) "#e8ecf4" "#7d859c")
+        =>: hash-map("text" line "x" 16 "y" (top + 50 + (i * 22)) "size" 2 "color" shade)
+
+defn sound-line(st):
+  vol =: int(clojure::math/round(double(st.master * 100)))
+  =>: str("M music " if((st.music > 0) "on" "off") "   V volume " vol "%")
+
+defn banner(s):
+  if s.mode == "play":
+    then: vector()
+    else: banner-box(s)
+
+defn banner-box(s)::
+  - rect:: vector(0 150 (COLS * T) 140)
+    color: '#000000e0'
+  - text:: if((s.mode == "won") "YOU ESCAPED!" "YOU DIED")
+    x:: (COLS * T) / 2
+    y: 180
+    size: 5
+    align: center
+    color:: if((s.mode == "won") "#ffd75e" "#e0604f")
+  - text:: "$(s.gold) gold - $(s.kills) kills - $(s.turn) turns"
+    x:: (COLS * T) / 2
+    y: 240
+    size: 2
+    align: center
+    color: '#c8d0e0'
+  - text: Press R to play again
+    x:: (COLS * T) / 2
+    y: 264
+    size: 2
+    align: center
+    color: '#7d859c'

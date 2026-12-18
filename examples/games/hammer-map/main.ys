@@ -1,0 +1,314 @@
+!ys-0
+
+# HAMMER-MAP: a Quake/Hammer/Worldcraft .map, loaded into YS Engine.
+# maps/dm17ish.map is a real OpenArena map (GPL, see maps/SOURCE.md);
+# tools/map2scene.py converts it to editable scenes
+# (scenes/dm17ish.yaml, scenes/dm17ish-night.yaml): every brush is an
+# entity with a hull collider, point entities are scripted markers,
+# and demo event triggers sit near spawn:
+#   walk to the door      -> it explodes (particles, impulse, sound)
+#   walk into the chime   -> a sound plays
+#   walk into the portal  -> the scene changes (day <-> night)
+# Triggers are ordinary entities: select one in the Scene Editor and
+# retune action/radius/force/sound/target in the inspector.
+#
+#   mouse drag   look around (click also locks the mouse;
+#                while locked plain motion looks)  WASD/space move/jump
+#   R            reset scene         T           day/night scene
+
+W =: 960
+H =: 540
+
+defn config()::
+  title: Hammer Map
+  about: 'An OpenArena .map (Hammer/Worldcraft brush format) converted to an editable scene, with event triggers: exploding door, chime, scene change.'
+  width:: W
+  height:: H
+  tick-rate: 60
+  background: '#87b5d9'
+
+defn vadd(a b): vector((a.0 + b.0) (a.1 + b.1) (a.2 + b.2))
+defn vsub(a b): vector((a.0 - b.0) (a.1 - b.1) (a.2 - b.2))
+defn vscale(a k): vector((a.0 * k) (a.1 * k) (a.2 * k))
+defn vlen(a): clojure::math/sqrt((a.0 * a.0) + (a.1 * a.1) + (a.2 * a.2))
+defn clampv(v lo hi): max(lo min(hi v))
+defn forward-of(yaw pitch):
+  cp =: clojure::math/cos(pitch)
+  =>: vector((clojure::math/sin(yaw) * cp) clojure::math/sin(pitch) (0 - (clojure::math/cos(yaw) * cp)))
+
+# ---- .map parsing (the format, in YS)
+# A .map is entities: { "key" "value" ... brush* }, a brush is
+# { plane+ }, a plane is three points, a texture and alignment.
+# parse-map reads that structure (counts and keyvalues); the full
+# geometry conversion is tools/map2scene.py, which writes the
+# editable scene this game loads.
+defn map-lines(text): clojure::string/split(str(text) /\n/ -1)
+defn quoted(line):
+  parts =: clojure::string/split(line /"/ -1)
+  =>: if((count(parts) >= 4) vector(nth(parts 1) nth(parts 3)) nil)
+defn parse-map(text):
+  lines =: map-lines(text)
+  kvs =: filter(identity map(quoted lines))
+  classnames =: map(second filter(fn([kv] (first(kv) == "classname")) kvs))
+  planes =: filter(fn([l] clojure::string/starts-with?(clojure::string/trim(l) "(")) lines)
+  brushes =: filter(fn([l] (clojure::string/trim(l) == "// brush")) lines)
+  =>: hash-map("entities" count(classnames) "classnames" classnames
+    "planes" count(planes) "keyvalues" into({} kvs))
+
+# ---- attached scripts
+
+defn crate-kick(s e c):
+  b =: phys-body(s c.id)
+  at =: if((b && get(b "pos")) get(b "pos") c.pos)
+  dir =: vsub(at e.pos)
+  force =: script-prop(e "force")
+  =>: phys-impulse(c.id vadd(vscale(dir (force * 0.35)) vector(0 (force * 0.55) 0)))
+
+defn trigger-fire(s e):
+  action =: script-prop(e "action")
+  s =: assoc-in(s ["triggers" e.id] true)
+  s =: script-emit(s e.id "fired")
+  cond:
+    (action == "explode"):
+      crates =: scene-find(s "crate")
+      kicks =: mapv(fn([c] crate-kick(s e c)) crates)
+      s =: assoc(s "message" "The door exploded!" "explosion" hash-map("pos" e.pos "t" 0))
+      apply: fx s hash-map("sound" "explosion" "pos" e.pos "near" 6) kicks
+    (action == "sound"):
+      apply: fx assoc(s "message" "A chime rings somewhere") vector(hash-map("sound" script-prop(e "sound") "pos" e.pos "near" 5))
+    (action == "scene"):
+      assoc: s "message" "Changing scene..." "pending-scene" script-prop(e "target")
+    (action == "push"):
+      assoc: s "message" "Launch pad!" "vel" vadd(get(s "vel" [0 0 0]) vector(0 script-prop(e "force") 0))
+    (action == "hurt"):
+      assoc: s "message" "Ouch!" "health" (get(s "health" 100) - 25)
+    else:
+      assoc: s "message" "Teleported" "pending-scene" get(s "scene-name")
+
+defn trigger-update(s e in):
+  p =: get(s "player-pos")
+  inside =: boolean(p && (vlen(vsub(p e.pos)) < script-prop(e "radius")))
+  fired =: boolean(get-in(s ["triggers" e.id]))
+  cond:
+    (inside && not(fired)): trigger-fire(s e)
+    (not(inside) && fired): assoc-in(s ["triggers" e.id] false)
+    else: s
+
+defn door-blown(s e ev in):
+  s =: assoc-in(s ["entities" e.id "pos"] vector(e.pos.0 (e.pos.1 - 4) e.pos.2))
+  =>: fx(s phys-set(e.id hash-map("enabled" false)))
+
+defn pickup-update(s e in):
+  p =: get(s "player-pos")
+  taken =: boolean(get-in(s ["taken" e.id]))
+  if (p && not(taken) && (vlen(vsub(p e.pos)) < 1.1)):
+    then:
+      s =: assoc-in(s ["taken" e.id] true)
+      s =: assoc(s "message" str("Picked up " script-prop(e "classname")) "score" (get(s "score" 0) + 1))
+      s =: assoc-in(s ["entities" e.id "pos"] vector(e.pos.0 (e.pos.1 - 100) e.pos.2))
+      =>: fx(s hash-map("sound" "chime" "volume" 0.5))
+    else: s
+
+entity-scripts =: hash-map(
+  "player" hash-map("props" hash-map(
+    "yaw" hash-map("type" "number" "default" 0 "min" -3.2 "max" 3.2 "step" 0.1)
+    "speed" hash-map("type" "number" "default" 5.2 "min" 1 "max" 12 "step" 0.1)
+    "jump" hash-map("type" "number" "default" 6.4 "min" 1 "max" 12 "step" 0.1)))
+  "brush" hash-map("props" hash-map(
+    "texture" hash-map("type" "string" "default" "")
+    "classname" hash-map("type" "string" "default" "worldspawn")))
+  "trigger" hash-map(
+    "props" hash-map(
+      "action" hash-map("type" "string" "default" "explode"
+        "options" ["explode" "sound" "scene" "push" "teleport" "hurt"])
+      "radius" hash-map("type" "number" "default" 1.5 "min" 0.3 "max" 8 "step" 0.1)
+      "force" hash-map("type" "number" "default" 16 "min" 0 "max" 60 "step" 1)
+      "sound" hash-map("type" "string" "default" "chime")
+      "target" hash-map("type" "string" "default" "dm17ish-night")
+      "classname" hash-map("type" "string" "default" "trigger_demo")
+      "targetname" hash-map("type" "string" "default" ""))
+    "signals" ["fired"]
+    "update" trigger-update)
+  "door" hash-map(
+    "props" hash-map(
+      "label" hash-map("type" "string" "default" "Door")
+      "speed" hash-map("type" "number" "default" 2.2 "min" 0.2 "max" 6 "step" 0.1)
+      "lift" hash-map("type" "number" "default" 2.45 "min" 0.5 "max" 5 "step" 0.05))
+    "on" hash-map("fired" door-blown))
+  "crate" hash-map("props" hash-map("label" hash-map("type" "string" "default" "Crate")))
+  "pickup" hash-map(
+    "props" hash-map(
+      "classname" hash-map("type" "string" "default" "item_health25")
+      "targetname" hash-map("type" "string" "default" "")
+      "target" hash-map("type" "string" "default" ""))
+    "update" pickup-update)
+  "lamp" hash-map("props" hash-map(
+    "classname" hash-map("type" "string" "default" "light")
+    "targetname" hash-map("type" "string" "default" "")
+    "target" hash-map("type" "string" "default" "")))
+  "spawn" hash-map("props" hash-map(
+    "classname" hash-map("type" "string" "default" "info_player_deathmatch")
+    "targetname" hash-map("type" "string" "default" "")
+    "target" hash-map("type" "string" "default" "")))
+  "marker" hash-map("props" hash-map(
+    "classname" hash-map("type" "string" "default" "")
+    "targetname" hash-map("type" "string" "default" "")
+    "target" hash-map("type" "string" "default" ""))))
+
+# ---- game
+
+# Static brush/patch geometry as ONE instanced meshes command,
+# built once at load: 258 brush entities used to be 258 draw
+# commands rebuilt every frame. Entities stay in the scene (fully
+# editable in the editor); only the game's view batches them.
+# The engine frustum-culls batched items per frame.
+defn static-batch(s):
+  statics =: scene-find(s "brush")
+  flat =: fn([key] vec(apply(concat map(fn([e] get(e key)) statics))))
+  =>: hash-map("batch" hash-map("mesh" "cube" "meshes" flat("pos")
+      "scales" flat("scale")
+      "colors" mapv(fn([e] get-in(e ["look" "color"] "#888888")) statics))
+    "ids" into({} map(fn([e] vector(e.id true)) statics))
+    "count" count(statics))
+
+defn load-scene(s name):
+  old =: if(get(s "scene-name") engine-split(scene-despawn(s get(s "scene-name"))) vector(s vector()))
+  file =: scene-file(old.0 name)
+  spawned =: engine-split(scene-spawn(old.0 file))
+  synced =: engine-split(script-sync(script-init(spawned.0)))
+  player =: scene-entity(synced.0 "player")
+  s2 =: assoc(synced.0 "scene-name" name "pending-scene" nil
+    "yaw" if(player script-prop(player "yaw") 0) "pitch" 0 "vel" [0 0 0]
+    "health" 100 "triggers" {} "taken" {} "explosion" nil
+    "player-pos" if(player player.pos [0 2 0])
+    "message" str("Loaded " name " - walk to the red triggers near spawn")
+    "static" static-batch(synced.0))
+  =>: apply(fx s2 scene-physics(file) concat(old.1 spawned.1 synced.1))
+
+defn edit-scene(env):
+  path =: str(get-in(env ["edit" "scene"] ""))
+  =>: if(clojure::string/includes?(path "night") "dm17ish-night" "dm17ish")
+
+# Sounds are synthesized, not shipped: filtered-noise explosion and
+# a two-tone chime, made once in init (docs/prelude/sound.md).
+defn explosion-sample(i):
+  t =: i / 22050
+  noise =: det-sin(i * 12.9898) * det-cos(i * 0.37)
+  =>: noise / (1 + (t * 4))
+defn explosion-samples(): mapv(explosion-sample range(22050))
+defn chime-sample(i):
+  t =: i / 22050
+  tone =: (0.6 * clojure::math/sin(i * 0.2507)) + (0.3 * clojure::math/sin(i * 0.376))
+  =>: tone / (1 + (t * 6))
+defn chime-samples(): mapv(chime-sample range(11025))
+
+defn init(env):
+  s =: hash-map("scenes" env.scenes "prefabs" env.prefabs
+    "animations" env.animations "tilesets" env.tilesets "t" 0 "score" 0)
+  loaded =: engine-split(load-scene(s edit-scene(env)))
+  =>: apply(fx loaded.0 concat(vector(
+    make-sound("explosion" explosion-samples() 22050)
+    make-sound("chime" chime-samples() 22050)) loaded.1))
+
+defn axis(in neg pos):
+  k =: get(in "keys")
+  =>: (if(get(k pos) 1 0) - if(get(k neg) 1 0))
+
+# Mouse look with or without pointer lock: locked motion looks;
+# unlocked, holding either button and dragging looks (a click also
+# asks the browser to lock). Returns [state effects].
+defn mouse-step(s in):
+  delta =: mouse-delta(in)
+  locked =: mouse-locked?(in)
+  pressed-button =: if(get-in(in ["pressed" "mouse-left"]) "mouse-left"
+    if(get-in(in ["pressed" "mouse-right"]) "mouse-right" nil))
+  drag =: if((not(locked) && pressed-button)
+    hash-map("button" pressed-button "moved" 0)
+    get(s "drag"))
+  effects =: if((not(locked) && pressed-button) vector(input-cursor("lock")) vector())
+  moved =: if(drag ((get(drag "moved") + abs(delta.0)) + abs(delta.1)) 0)
+  drag =: if(drag assoc(drag "moved" moved) nil)
+  looking =: boolean(locked || (drag && (moved > 6)))
+  look =: if(looking delta [0 0])
+  yaw =: (get(s "yaw") + (look.0 * 0.0026)) + (axis(in "left" "right") * 1.9 * in.dt)
+  pitch =: clampv(((get(s "pitch") - (look.1 * 0.0026)) + (axis(in "down" "up") * 1.4 * in.dt)) -1.45 1.45)
+  s =: assoc(s "yaw" yaw "pitch" pitch "drag" drag)
+  released =: boolean(drag && (get-in(in ["released" get(drag "button")])
+    || not(get-in(in ["keys" get(drag "button")]))))
+  s =: if(released assoc(s "drag" nil) s)
+  =>: vector(s effects)
+
+defn update(s in):
+  s =: phys-sync(s in)
+  s =: assoc(s "t" (get(s "t" 0) + in.dt))
+  body =: phys-body(s "player")
+  s =: if((body && get(body "pos")) assoc(s "player-pos" get(body "pos")) s)
+  boom =: get(s "explosion")
+  s =: if(boom assoc(s "explosion" if((get(boom "t") < 0.9) assoc(boom "t" (get(boom "t") + in.dt)) nil)) s)
+  if (get-in(in ["pressed" "r"]) || get-in(in ["pressed" "t"])):
+    then:
+      target =: if(get-in(in ["pressed" "t"])
+        if((get(s "scene-name") == "dm17ish") "dm17ish-night" "dm17ish")
+        get(s "scene-name"))
+      load-scene: s target
+    else:
+      ms =: mouse-step(s in)
+      s =: ms.0
+      yaw =: get(s "yaw")
+      effects =: ms.1
+      stepped =: engine-split(script-step(s in))
+      s =: stepped.0
+      effects =: vec(concat(effects stepped.1))
+      if get(s "pending-scene"):
+        then:
+          loaded =: engine-split(load-scene(s get(s "pending-scene")))
+          =>: apply(fx loaded.0 concat(effects loaded.1))
+        else:
+          if (get(s "health") <= 0):
+            then: load-scene(s get(s "scene-name"))
+            else:
+              player =: scene-entity(s "player")
+              speed =: if(player script-prop(player "speed") 5.2)
+              ground =: phys-grounded?(s "player")
+              fwd =: vector(clojure::math/sin(yaw) 0 (0 - clojure::math/cos(yaw)))
+              right =: vector(clojure::math/cos(yaw) 0 clojure::math/sin(yaw))
+              wish =: vadd(vscale(fwd axis(in "s" "w")) vscale(right axis(in "a" "d")))
+              wl =: vlen(wish)
+              wish =: if((wl > 0.01) vscale(wish (speed / wl)) [0 0 0])
+              vel =: get(s "vel")
+              vy =: vel.1 - (12.5 * in.dt)
+              vy =: if((ground && (vy < 0)) -1.2 vy)
+              vy =: if((ground && get-in(in ["pressed" "space"])) script-prop(player "jump") vy)
+              vel =: vector(wish.0 vy wish.2)
+              s =: assoc(s "vel" vel)
+              effects =: conj(effects phys-move("player" vscale(vel in.dt) hash-map("push" 2 "ride" true)))
+              =>: apply(fx s effects)
+
+defn view(s):
+  eye =: vadd(get(s "player-pos" [0 2 0]) [0 0.65 0])
+  cam =: assoc(cam3(eye vadd(eye forward-of(get(s "yaw") get(s "pitch"))))
+    "fov" 72 "far" 220)
+  night =: (get(s "scene-name") == "dm17ish-night")
+  static =: get(s "static")
+  drawn =: filter(fn([c] not(((get(c "id") == "player")
+    || get(get(static "ids" {}) get(c "id"))))) scene-draw(s))
+  drawn =: if(static conj(vec(drawn) get(static "batch")) drawn)
+  boom =: get(s "explosion")
+  blast =: if(boom
+    vector(hash-map("mesh" "sphere" "pos" get(boom "pos")
+      "scale" (+ 0.6 (* (get(boom "t") 7)))
+      "color" "#ff8c2ecc" "unlit" true "blend" "add"))
+    vector())
+  hud =: vector(
+    hash-map("text" str("Hammer map - " get(s "scene-name") "   health " max(0 int(get(s "health")))
+      "   pickups " get(s "score" 0)) "x" 16 "y" 14 "size" 2.2 "color" "#ffffff")
+    hash-map("text" "drag mouse look - WASD/space - red trigger door explodes / chime / scene change - T day/night - R reset"
+      "x" 16 "y" (H - 26) "size" 1.3 "color" "#dfe6f2")
+    hash-map("circle" vector((W / 2) (H / 2) 5) "fill" false "line" 2 "color" "#ffffffd0"))
+  msg =: get(s "message" "")
+  hud =: if((count(msg) > 0)
+    conj(hud hash-map("text" msg "x" (W / 2) "y" (H - 64) "size" 1.8 "align" "center" "color" "#ffd166"))
+    hud)
+  vec: concat(vector(hash-map("rect" [0 0 W H] "color" if(night "#141a2e" "#87b5d9")) cam
+    hash-map("light3d" hash-map("dir" [0.35 -1 0.25] "ambient" if(night 0.28 0.55))))
+    drawn blast hud)

@@ -8,7 +8,7 @@ reads.
 
 A scene entity names its script; a prefab can carry one too (with its
 default props and connections), and an instance overrides its props
-like any other field - `games/scriptyard`'s `patrol-crate` prefab is
+like any other field - `examples/games/scriptyard`'s `patrol-crate` prefab is
 one:
 
 ```yaml

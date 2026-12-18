@@ -1,0 +1,38 @@
+# Scriptyard tests: run with `gay test examples/games/scriptyard`.
+
+s0 =: test-init(7)
+pressed =: test-step(s0 {"pressed" ["space"]})
+opened =: test-run(pressed repeat(90 {}))
+closed =: test-run(test-step(opened {"pressed" ["space"]}) repeat(90 {}))
+platform =: test-step(s0 {"pressed" ["tab"]})
+
+# The mesh auto-collider's engine question, answered headless from the
+# real assets/crate.obj: bounds and triangles (docs/3d.md).
+crate-ask =: test-picks(s0 [hash-map("pick" "mesh" "mesh" "crate" "tag" "crate" "geometry" true)])
+crate-ans =: get(crate-ask "crate")
+crate-pos =: get-in(crate-ans ["geometry" "positions"])
+crate-idx =: get-in(crate-ans ["geometry" "indices"])
+back =: test-step(platform {"pressed" ["tab"]})
+# The editor (and its physics preview) names the edited scene in
+# env.edit; init loads that scene, so its scripts are the ones running.
+edit-platform =: engine-split(init(assoc(engine-env "seed" 7 "edit" {"scene" "scenes/platform.yaml"}))).0
+
+=>: check(
+  expect("the registry is in the state for the editor" get-in(s0 ["scripts" "names"]) ["door" "mover" "patrol" "switch"])
+  expect("the door starts closed" get-in(s0 ["doors" "door1" "open"]) false)
+  expect("space presses the switch" get-in(pressed ["switches" "switch1"]) true)
+  expect("the signal opens the door" get-in(pressed ["doors" "door1" "open"]) true)
+  truthy("the door slides up" fn([y] (y > 2.4)) get-in(opened ["entities" "door1" "pos" 1]))
+  expect("space again closes it" get-in(closed ["doors" "door1" "open"]) false)
+  truthy("and it slides back down" fn([y] (y < 1.2)) get-in(closed ["entities" "door1" "pos" 1]))
+  expect("tab loads the 2D scene" platform.scene-name "platform")
+  truthy("with its mover scripted" some? get-in(platform ["entities" "mover1" "script"]))
+  expect("tab again returns" back.scene-name "yard")
+  expect("env.edit loads the edited scene" edit-platform.scene-name "platform")
+  truthy("with its mover scripted" some? get-in(edit-platform ["entities" "mover1" "script"]))
+  expect("script-check is clean" script-check(back) [])
+  expect("the patrol prefab brings its script" get-in(s0 ["entities" "patrol1" "script"]) "patrol")
+  expect("prefab props merge under the instance override" get-in(s0 ["entities" "patrol1" "props"]) {"speed" 0.6 "span" 2.5})
+  truthy("crate bounds come from crate.obj" fn([b] ((abs(first(first(b)) + 0.52) < 0.001) && (abs(first(second(b)) - 0.52) < 0.001) && (second(first(b)) == -0.5))) get(crate-ans "bounds"))
+  truthy("crate triangles come with it" fn([n] ((n > 0) && zero?(mod(n 3)))) count(crate-idx))
+  truthy("crate positions match its indices" fn([ok] ok) ((count(crate-pos) > 0) && every?(fn([i] (i < quot(count(crate-pos) 3))) crate-idx))))

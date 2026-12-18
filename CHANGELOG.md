@@ -24,13 +24,13 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
   dialogs; Scenes/Entities/Inspector panels collapse (to a rail), pin
   (stay open) and lock (read-only), persisted in editor prefs.
 
-- **`games/hammer-map`**: Hammer/Worldcraft `.map` support by
+- **`examples/games/hammer-map`**: Hammer/Worldcraft `.map` support by
   conversion - `tools/map2scene.py` turns a Quake-format brush map
   into an editable scene (hull colliders, scripted entities), shown
   on a real OpenArena map with event triggers (exploding door,
   sound, scene change).
 
-- **`games/portals`**: a 10-level first-person portal game whose
+- **`examples/games/portals`**: a 10-level first-person portal game whose
   levels are editable scenes (portal panels, cubes, buttons, doors,
   hazards, moving platforms, turrets as entities with attached
   scripts and signal connections), for validating the scene editor
@@ -54,7 +54,7 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
   `s["scripts"]` every tick, so hot-reloading a renamed or new script,
   a new prop or changed declared signals shows in the editor's attach
   menu and inspector without a restart or losing state. `script-check`
-  also names a registry group of the wrong shape. `games/scriptyard`'s
+  also names a registry group of the wrong shape. `examples/games/scriptyard`'s
   patrolling crate is now a prefab (`prefabs/patrol-crate.yaml`)
   carrying its script and default props, with the instance overriding
   `span`.
@@ -130,8 +130,11 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
   completion (colliders from sprite/region bounds, polygon point
   insert/remove, one-way platform markers). Scenes gain a top-level
   `physics:` world (`scene-physics`) and `scale-body: true`; old scenes
-  keep working. `games/scriptyard` is the example, 3D and 2D.
+  keep working. `examples/games/scriptyard` is the example, 3D and 2D.
 
+- **The sample games moved to `examples/games/`**, next to the server apps in `examples/server/`:
+  `gay run examples/games/pong` (`just run pong` is unchanged). In the browser REPL a game's
+  address is `/examples/games/<name>/` now.
 - **Game packages in a viewport keep their saves**: a package opened with `host-open-pack` writes its
   `save` slots to disk, in the same storage as the same package in a window or run by itself (keyed
   by signer and id), so a world keeps its progress across runs. The slots it started from come once
