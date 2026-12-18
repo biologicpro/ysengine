@@ -59,7 +59,10 @@ with the command's reply.
   view), pin it (pinned panels stay open and refuse to collapse), and
   lock it (locked panels are read-only: no edits or selection changes
   from them, and their fold/pin state is frozen). The state is kept in
-  the editor's save slot.
+  the editor's save slot. Drag a panel's inner edge to resize it (the
+  left column, the Inspector, and the Scenes/Entities split);
+  double-click the edge to reset that size. Sizes persist, a collapsed
+  panel keeps its size, and a locked panel refuses resizing.
 - **Palette** (the toolbar's right end): theme (dark/light), zoom the
   whole editor (100% to 200%) and switch to a high-contrast theme. The choice is yours, not the folder's: it is kept in the
   editor's own save slot and comes back next time (see
@@ -126,7 +129,13 @@ with the command's reply.
 - **Arrow keys** move the selection one pixel (shift: 10), or a grid cell
   with the grid on (shift: 10 cells). Each press is one undo step. A text
   field, a number field or a list with the focus keeps the arrows.
-- **Inspector** (right): the selected entity's id, prefab, position, rotation,
+- **Inspector** (right): the filter at its top fuzzy-matches property
+  rows (field, label, section, script prop and body field names;
+  exact/prefix beats substring beats subsequence, case-insensitive),
+  hiding the rest; section heads stay while they contain a match.
+  Esc or the x clears it, ctrl+shift+f (cmd+shift+f) focuses it, and
+  the text stays while you select other entities. Below it, the
+  selected entity's id, prefab, position, rotation,
   scale and tags; its look's shape (none, rect, circle or light), size and colour
   (a light's radius, plus its cone width, energy, height, penumbra and **Casts shadows**; a sprite's [normal map](drawing.md#normal-maps), typed and set with Enter;
   **Occluder** on a rect, circle, poly, polyline, line or sprite look, which makes it cast [shadows](drawing.md#shadows));

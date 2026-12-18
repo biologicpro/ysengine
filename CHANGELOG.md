@@ -9,6 +9,14 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- **Editor tooltips, resizable panes, inspector filter**: icon
+  tooltips now actually appear in the turn-based editor (a pending
+  tooltip wakes the editor after its delay instead of waiting for
+  update time that never advances); the left column, Inspector and
+  Scenes/Entities split resize by dragging their edges (double-click
+  resets, sizes persist, collapse keeps the size, lock refuses); the
+  Inspector gained a fuzzy property filter (ctrl+shift+f, Esc clears).
+
 - **Editor UI redesign**: a flat icon toolbar (Lucide, ISC) with
   tooltips replaces the Tool dropdown and text buttons; a daisyUI-style
   semantic-token theme (dark default, light optional, high contrast

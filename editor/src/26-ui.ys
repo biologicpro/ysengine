@@ -92,7 +92,7 @@ defn ed-icon-btn(ui id r icon tip active disabled):
       active: ui-impl-color(ui "primary-content")
       else: ui-impl-color(ui "text")
   ui =: ed-icon(ui icon ui-inset(r 5) col)
-  =>: ui-tooltip(ui str(id "-tip") r tip)
+  =>: ui-tooltip(ui str(id "-tip") r tip {"delay" 0.4})
 
 # The tools in toolbar order: [tool icon label shortcut].
 ED-TOOL-ICONS =::
@@ -191,3 +191,18 @@ defn ed-panel-command-1(s ui id):
 
 defn ed-panel-commands(s ui):
   reduce: fn([st id] ed-panel-command-1(st ui id)) s ["scenes" "entities" "right"]
+
+# ---- adjustable pane layout (draggable splitters, 30-panels.ys) ----
+# Sizes live in prefs "layout": "left"/"right" panel widths and
+# "scenes" (the Scenes panel's height in the left column). Absent =
+# the default size; collapsing a panel keeps its size for re-expand.
+
+defn ed-layout-pref(s k default):
+  v =: get-in(ed-prefs(s) ["layout" k])
+  =>: if(number?(v) v default)
+
+# Set (or, with nil, reset) one layout size. Returns s; prefs save
+# themselves (ed-prefs-save-fx in main.ys).
+defn ed-layout-set(s k v):
+  lay =: get(ed-prefs(s) "layout") || hash-map()
+  =>: assoc-in(s ["prefs" "layout"] if(nil?(v) dissoc(lay k) assoc(lay k v)))
