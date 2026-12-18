@@ -8,8 +8,11 @@
 # attached scripts (registry below), props and signal connections.
 # Open it in the editor, move a panel or retune a turret, then play.
 #
-#   click            lock the mouse (mouse look)
-#   left / right     place the blue / orange portal on a white panel
+#   mouse drag       look around (left/right turn, up/down pitch);
+#                    a click also asks the browser to lock the mouse,
+#                    and while locked plain mouse motion looks
+#   left / right     click (not drag) to place the blue / orange
+#                    portal on a white panel; works locked or not
 #   WASD, space      move, jump        E   pick up / drop a cube
 #   R                reset level       N/P next / previous level
 #   1..0             jump to a level   arrows turn if not mouse-locked
@@ -271,11 +274,11 @@ defn try-place-portal(s color):
   dir =: forward-of(get(s "yaw") get(s "pitch"))
   hit =: ray-hit(s eye dir)
   if not(hit):
-    then: assoc(s "message" "No surface in range")
+    then: assoc(s "message" "No surface in range" "flash" hash-map("ok" false "t" 0.4))
     else:
       e =: get(hit "e")
       if not(some(fn([t] (t == "portalable")) get(e "tags" []))):
-        then: assoc(s "message" "That surface cannot hold a portal")
+        then: assoc(s "message" "That surface cannot hold a portal" "flash" hash-map("ok" false "t" 0.4))
         else:
           n =: vnorm(script-prop(e "normal"))
           basis =: portal-basis(n)
@@ -288,8 +291,8 @@ defn try-place-portal(s color):
           pos =: vadd(e.pos vadd(vscale(basis.0 cr) vadd(vscale(basis.1 cu) vscale(n ((extent-along size n) + 0.07)))))
           other =: get-in(s ["portals" if((color == "blue") "orange" "blue")])
           if (other && (vlen(vsub(pos get(other "pos"))) < 1.3)):
-            then: assoc(s "message" "Too close to the other portal")
-            else: assoc-in(assoc(s "message" "") ["portals" color] hash-map("pos" pos "normal" n))
+            then: assoc(s "message" "Too close to the other portal" "flash" hash-map("ok" false "t" 0.4))
+            else: assoc-in(assoc(s "message" "" "flash" hash-map("ok" true "t" 0.4)) ["portals" color] hash-map("pos" pos "normal" n))
 
 # ---- teleporting
 
@@ -416,6 +419,36 @@ defn level-key(in):
   hit =: first(filter(fn([n] get-in(in ["pressed" str(mod(n 10))])) range(1 11)))
   =>: hit
 
+# Mouse look + portal firing, with or without pointer lock.
+# Locked: motion looks, clicks fire at once. Unlocked (lock refused
+# or not yet granted): press starts a drag and asks for the lock;
+# dragging past a few pixels looks around, releasing without
+# dragging is a click and fires. Returns [state effects fire-color].
+defn mouse-step(s in):
+  delta =: mouse-delta(in)
+  locked =: mouse-locked?(in)
+  pressed-color =: if(get-in(in ["pressed" "mouse-left"]) "blue"
+    if(get-in(in ["pressed" "mouse-right"]) "orange" nil))
+  drag =: if((not(locked) && pressed-color)
+    hash-map("button" if((pressed-color == "blue") "mouse-left" "mouse-right")
+      "color" pressed-color "moved" 0)
+    get(s "drag"))
+  effects =: if((not(locked) && pressed-color) vector(input-cursor("lock")) vector())
+  moved =: if(drag ((get(drag "moved") + abs(delta.0)) + abs(delta.1)) 0)
+  drag =: if(drag assoc(drag "moved" moved) nil)
+  looking =: boolean(locked || (drag && (moved > 6)))
+  look =: if(looking delta [0 0])
+  yaw =: (get(s "yaw") + (look.0 * 0.0026)) + (axis(in "left" "right") * 1.9 * in.dt)
+  pitch =: clampv(((get(s "pitch") - (look.1 * 0.0026)) + (axis(in "down" "up") * 1.4 * in.dt)) -1.45 1.45)
+  s =: assoc(s "yaw" yaw "pitch" pitch "drag" drag)
+  released =: boolean(drag && (get-in(in ["released" get(drag "button")])
+    || not(get-in(in ["keys" get(drag "button")]))))
+  fire =: if((locked && get-in(in ["pressed" "mouse-left"])) "blue"
+    if((locked && get-in(in ["pressed" "mouse-right"])) "orange"
+      if((released && (get(drag "moved") <= 6)) get(drag "color") nil)))
+  s =: if(released assoc(s "drag" nil) s)
+  =>: vector(s effects fire)
+
 defn update(s in):
   s =: phys-sync(s in)
   s =: assoc(s "t" (get(s "t" 0) + in.dt))
@@ -423,6 +456,8 @@ defn update(s in):
   s =: if((body && get(body "pos")) assoc(s "player-pos" get(body "pos")) s)
   shot =: get(s "shot")
   s =: if(shot assoc(s "shot" if((get(shot "t") > in.dt) assoc(shot "t" (get(shot "t") - in.dt)) nil)) s)
+  flash =: get(s "flash")
+  s =: if(flash assoc(s "flash" if((get(flash "t") > in.dt) assoc(flash "t" (get(flash "t") - in.dt)) nil)) s)
   s =: assoc(s "cool" into({} map(fn([kv] vector(kv.0 max(0 (kv.1 - in.dt)))) get(s "cool" {}))))
   # Level controls first: they replace the whole scene.
   lk =: level-key(in)
@@ -433,20 +468,11 @@ defn update(s in):
           if(get-in(in ["pressed" "p"]) max(1 (get(s "level") - 1)) get(s "level"))))
       start-level: s target
     else:
-      # Mouse look (locked) or arrow turn.
-      look =: if(mouse-locked?(in) mouse-delta(in) [0 0])
-      yaw =: (get(s "yaw") + (look.0 * 0.0026)) + (axis(in "left" "right") * 1.9 * in.dt)
-      pitch =: clampv(((get(s "pitch") - (look.1 * 0.0026)) + (axis(in "down" "up") * 1.4 * in.dt)) -1.45 1.45)
-      s =: assoc(s "yaw" yaw "pitch" pitch)
-      effects =: vector()
-      # Click locks the pointer; while locked, clicks place portals.
-      if (get-in(in ["pressed" "mouse-left"]) && not(mouse-locked?(in))):
-        then:
-          s =: assoc(s "message" "Mouse locked - left blue, right orange")
-          effects =: conj(effects input-cursor("lock"))
-        else: s
-      s =: if((mouse-locked?(in) && get-in(in ["pressed" "mouse-left"])) try-place-portal(s "blue") s)
-      s =: if((mouse-locked?(in) && get-in(in ["pressed" "mouse-right"])) try-place-portal(s "orange") s)
+      # Mouse look + firing (locked or drag/click fallback).
+      ms =: mouse-step(s in)
+      s =: ms.0
+      effects =: ms.1
+      s =: if(ms.2 try-place-portal(s ms.2) s)
       s =: if(get-in(in ["pressed" "f"]) try-place-portal(s "blue") s)
       s =: if(get-in(in ["pressed" "g"]) try-place-portal(s "orange") s)
       # Scripts (buttons, doors, movers, turrets, hazards), then the
@@ -543,8 +569,10 @@ defn hud(s):
   title =: str("Level " get(s "level") "/10 - " nth(LEVELS (get(s "level") - 1))
     "    health " max(0 int(get(s "health"))))
   objective =: nth(OBJECTIVES (get(s "level") - 1))
-  controls =: "click lock mouse - L/R portal - WASD/space - E cube - R reset - N/P level"
-  cross =: hash-map("circle" vector((W / 2) (H / 2) 5) "fill" false "line" 2 "color" "#ffffffd0")
+  controls =: "drag mouse look - click L blue / R orange portal - WASD/space - E cube - R reset - N/P level"
+  flash =: get(s "flash")
+  cross-color =: if(flash if(get(flash "ok") "#37e08b" "#ff4040") "#ffffffd0")
+  cross =: hash-map("circle" vector((W / 2) (H / 2) 5) "fill" false "line" 2 "color" cross-color)
   lines =: vector(
     hash-map("text" title "x" 16 "y" 14 "size" 2.2 "color" "#ffffff")
     hash-map("text" objective "x" 16 "y" 42 "size" 1.5 "color" "#bcd2ff")

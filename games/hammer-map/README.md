@@ -22,7 +22,10 @@ entities. Quake units / 32 = metres; `(x, y, z-up)` becomes
 
 ## Play
 
-- Click: lock mouse look; WASD + space: move/jump; arrows turn
+- Drag the mouse (either button): look around, left/right and
+  up/down. A click also asks the browser to lock the mouse; while
+  locked, plain mouse motion looks (Esc releases in a browser)
+- WASD + space: move/jump; arrows also turn
 - Walk to the red triggers near spawn:
   - **door trigger** — the door explodes: blast sphere, crates are
     thrown by physics impulse, explosion sound, door is blown away

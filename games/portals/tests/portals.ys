@@ -55,6 +55,22 @@ won =: test-step(at-final {})
 # Level keys jump straight to a level for testing.
 jumped =: test-step(s0 {"pressed" ["7"]})
 
+# Mouse: firing and look work with or without pointer lock.
+# Unlocked click (press + release, no drag) fires blue / orange.
+click-blue =: test-run(aimed [{"pressed" ["mouse-left"]} {"released" ["mouse-left"]}])
+click-orange =: test-run(aimed [{"pressed" ["mouse-right"]} {"released" ["mouse-right"]}])
+# Locked click fires at once; locked motion turns.
+locked-blue =: test-step(aimed {"pressed" ["mouse-left"] "mouse" {"locked" true}})
+locked-turn =: test-step(aimed {"mouse" {"locked" true "dx" 100 "dy" 40}})
+# Unlocked drag looks around and does not fire.
+dragged =: test-run(aimed [{"pressed" ["mouse-left"]}
+  {"keys" ["mouse-left"] "mouse" {"dx" 100 "dy" 40}}
+  {"released" ["mouse-left"]}])
+# Clicking a plain wall gives visible feedback, no portal.
+bad-click =: test-run(assoc(l3 "player-pos" [0 0.95 5] "yaw" 3.14 "pitch" 0)
+  [{"pressed" ["mouse-left"]} {"released" ["mouse-left"]}])
+
+
 =>: check(
   expect("the registry is in the state for the editor"
     get-in(s0 ["scripts" "names"])
@@ -75,4 +91,13 @@ jumped =: test-step(s0 {"pressed" ["7"]})
   expect("door slides up" (get-in(opened ["entities" "door1" "pos" 1]) > 2.8) true)
   expect("exit advances to level 2" advanced.level 2)
   expect("final exit wins" won.won true)
-  expect("number keys jump levels" jumped.level 7))
+  expect("number keys jump levels" jumped.level 7)
+  truthy("unlocked click fires blue" fn([v] boolean(v)) get-in(click-blue ["portals" "blue"]))
+  truthy("unlocked right click fires orange" fn([v] boolean(v)) get-in(click-orange ["portals" "orange"]))
+  truthy("locked click fires blue" fn([v] boolean(v)) get-in(locked-blue ["portals" "blue"]))
+  truthy("locked motion turns yaw" fn([v] (v > 0.2)) get(locked-turn "yaw"))
+  truthy("drag turns yaw" fn([v] (v > 0.2)) get(dragged "yaw"))
+  truthy("drag pitches" fn([v] (v < -0.05)) get(dragged "pitch"))
+  expect("drag does not fire" get-in(dragged ["portals" "blue"]) nil)
+  expect("invalid surface feedback" get(bad-click "message") "That surface cannot hold a portal")
+  expect("invalid surface flash" get-in(bad-click ["flash" "ok"]) false))

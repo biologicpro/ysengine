@@ -24,6 +24,17 @@ chimed =: test-effects(assoc(s0 "player-pos" chime-trig.pos) {})
 scene-trig =: scene-entity(s0 "trigger-scene")
 changed =: test-step(assoc(s0 "player-pos" scene-trig.pos) {})
 
+# Mouse look: drag (unlocked) and locked motion both turn/pitch.
+dragged =: test-run(s0 [{"pressed" ["mouse-left"]}
+  {"keys" ["mouse-left"] "mouse" {"dx" 100 "dy" 40}}
+  {"released" ["mouse-left"]}])
+dragged-r =: test-run(s0 [{"pressed" ["mouse-right"]}
+  {"keys" ["mouse-right"] "mouse" {"dx" -100}}
+  {"released" ["mouse-right"]}])
+locked-turn =: test-step(s0 {"mouse" {"locked" true "dx" 100 "dy" 40}})
+still =: test-step(s0 {"mouse" {"dx" 100}})
+
+
 =>: check(
   expect("parser counts entities" get(parsed "entities") 3)
   expect("parser reads classnames" get(parsed "classnames")
@@ -43,4 +54,9 @@ changed =: test-step(assoc(s0 "player-pos" scene-trig.pos) {})
   truthy("explosion is showing" fn([b] boolean(b)) get(exploded "explosion"))
   truthy("chime trigger plays a sound"
     fn([fxs] some(fn([f] (get(f "sound") == "chime")) fxs)) chimed)
-  expect("scene trigger changes scene" get(changed "scene-name") "dm17ish-night"))
+  expect("scene trigger changes scene" get(changed "scene-name") "dm17ish-night")
+  truthy("drag turns yaw" fn([v] (v > (get(s0 "yaw") + 0.2))) get(dragged "yaw"))
+  truthy("drag pitches" fn([v] (v < -0.05)) get(dragged "pitch"))
+  truthy("right drag turns left" fn([v] (v < (get(s0 "yaw") - 0.2))) get(dragged-r "yaw"))
+  truthy("locked motion turns yaw" fn([v] (v > (get(s0 "yaw") + 0.2))) get(locked-turn "yaw"))
+  expect("plain motion without drag does not turn" get(still "yaw") get(s0 "yaw")))

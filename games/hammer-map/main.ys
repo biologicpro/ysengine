@@ -12,7 +12,8 @@
 # Triggers are ordinary entities: select one in the Scene Editor and
 # retune action/radius/force/sound/target in the inspector.
 #
-#   click        lock mouse look     WASD/space  move/jump
+#   mouse drag   look around (click also locks the mouse;
+#                while locked plain motion looks)  WASD/space move/jump
 #   R            reset scene         T           day/night scene
 
 W =: 960
@@ -198,6 +199,30 @@ defn axis(in neg pos):
   k =: get(in "keys")
   =>: (if(get(k pos) 1 0) - if(get(k neg) 1 0))
 
+# Mouse look with or without pointer lock: locked motion looks;
+# unlocked, holding either button and dragging looks (a click also
+# asks the browser to lock). Returns [state effects].
+defn mouse-step(s in):
+  delta =: mouse-delta(in)
+  locked =: mouse-locked?(in)
+  pressed-button =: if(get-in(in ["pressed" "mouse-left"]) "mouse-left"
+    if(get-in(in ["pressed" "mouse-right"]) "mouse-right" nil))
+  drag =: if((not(locked) && pressed-button)
+    hash-map("button" pressed-button "moved" 0)
+    get(s "drag"))
+  effects =: if((not(locked) && pressed-button) vector(input-cursor("lock")) vector())
+  moved =: if(drag ((get(drag "moved") + abs(delta.0)) + abs(delta.1)) 0)
+  drag =: if(drag assoc(drag "moved" moved) nil)
+  looking =: boolean(locked || (drag && (moved > 6)))
+  look =: if(looking delta [0 0])
+  yaw =: (get(s "yaw") + (look.0 * 0.0026)) + (axis(in "left" "right") * 1.9 * in.dt)
+  pitch =: clampv(((get(s "pitch") - (look.1 * 0.0026)) + (axis(in "down" "up") * 1.4 * in.dt)) -1.45 1.45)
+  s =: assoc(s "yaw" yaw "pitch" pitch "drag" drag)
+  released =: boolean(drag && (get-in(in ["released" get(drag "button")])
+    || not(get-in(in ["keys" get(drag "button")]))))
+  s =: if(released assoc(s "drag" nil) s)
+  =>: vector(s effects)
+
 defn update(s in):
   s =: phys-sync(s in)
   s =: assoc(s "t" (get(s "t" 0) + in.dt))
@@ -212,16 +237,10 @@ defn update(s in):
         get(s "scene-name"))
       load-scene: s target
     else:
-      look =: if(mouse-locked?(in) mouse-delta(in) [0 0])
-      yaw =: (get(s "yaw") + (look.0 * 0.0026)) + (axis(in "left" "right") * 1.9 * in.dt)
-      pitch =: clampv(((get(s "pitch") - (look.1 * 0.0026)) + (axis(in "down" "up") * 1.4 * in.dt)) -1.45 1.45)
-      s =: assoc(s "yaw" yaw "pitch" pitch)
-      effects =: vector()
-      if (get-in(in ["pressed" "mouse-left"]) && not(mouse-locked?(in))):
-        then:
-          s =: assoc(s "message" "Mouse locked - WASD walk, red triggers fire events")
-          effects =: conj(effects input-cursor("lock"))
-        else: s
+      ms =: mouse-step(s in)
+      s =: ms.0
+      yaw =: get(s "yaw")
+      effects =: ms.1
       stepped =: engine-split(script-step(s in))
       s =: stepped.0
       effects =: vec(concat(effects stepped.1))
@@ -264,7 +283,7 @@ defn view(s):
   hud =: vector(
     hash-map("text" str("Hammer map - " get(s "scene-name") "   health " max(0 int(get(s "health")))
       "   pickups " get(s "score" 0)) "x" 16 "y" 14 "size" 2.2 "color" "#ffffff")
-    hash-map("text" "click lock mouse - WASD/space - red trigger door explodes / chime / scene change - T day/night - R reset"
+    hash-map("text" "drag mouse look - WASD/space - red trigger door explodes / chime / scene change - T day/night - R reset"
       "x" 16 "y" (H - 26) "size" 1.3 "color" "#dfe6f2")
     hash-map("circle" vector((W / 2) (H / 2) 5) "fill" false "line" 2 "color" "#ffffffd0"))
   msg =: get(s "message" "")

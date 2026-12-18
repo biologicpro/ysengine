@@ -15,10 +15,14 @@ physics and scripts.
 
 ## Controls
 
-- Click: lock the mouse for mouse look (Esc releases in a browser)
-- Left / right click while locked: place the blue / orange portal
-  (white panels only; F/G do the same without the mouse)
-- WASD + space: move and jump; arrows turn without mouse lock
+- Drag the mouse (either button): look around, left/right and
+  up/down. A click also asks the browser to lock the mouse; while
+  locked, plain mouse motion looks (Esc releases in a browser)
+- Left / right click (not drag): place the blue / orange portal,
+  locked or not (white panels only; F/G do the same without the
+  mouse). The crosshair flashes green/red and a message explains
+  a refused placement
+- WASD + space: move and jump; arrows also turn
 - E: pick up / drop a cube
 - R: reset level; N/P: next/previous level; 1..0: jump to a level
 
