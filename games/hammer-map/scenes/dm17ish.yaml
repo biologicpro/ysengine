@@ -1,0 +1,3099 @@
+# Converted from dm17ish.map by tools/map2scene.py (variant: day).
+# Every brush is an editable entity with a hull collider;
+# triggers, spawns, lamps and pickups carry scripts + props.
+physics: {dim: 3, gravity: [0, -9.8, 0]}
+entities:
+- id: brush0
+  pos: [-1, 0.5, 0]
+  scale: [30, 1, 32]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[15, 0.5, -16], [-15, 0.5, -16], [11, 0.5, 16], [-9, 0.5, 16], [15, -0.5, -16], [-15, -0.5, -16], [11, -0.5, 16], [-9, -0.5, 16]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush1
+  pos: [-23.5, 0.5, -8]
+  scale: [13, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[3.5, 0.5, -8], [-6.5, 0.5, -8], [6.5, 0.5, 8], [-6.5, 0.5, 8], [3.5, -0.5, -8], [-6.5, -0.5, -8], [6.5, -0.5, 8], [-6.5, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush2
+  pos: [-22, 0.5, 8]
+  scale: [16, 1, 16]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[5, 0.5, -8], [-8, 0.5, -8], [8, 0.5, 8], [-8, 0.5, 8], [5, -0.5, -8], [-8, -0.5, -8], [8, -0.5, 8], [-8, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush3
+  pos: [19, 0.5, 20]
+  scale: [22, 1, 8]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[11, 0.5, -4], [-11, 0.5, -4], [3, 0.5, 4], [-3, 0.5, 4], [11, -0.5, -4], [-11, -0.5, -4], [3, -0.5, 4], [-3, -0.5, 4]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush4
+  pos: [-19, 0.5, 20]
+  scale: [22, 1, 8]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[11, 0.5, -4], [-11, 0.5, -4], [3, 0.5, 4], [-3, 0.5, 4], [11, -0.5, -4], [-11, -0.5, -4], [3, -0.5, 4], [-3, -0.5, 4]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush5
+  pos: [0, 0, -26.875]
+  scale: [8, 1, 21.25]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[4, 0.5, -10.625], [-4, 0.5, -10.625], [4, 0.5, 10.625], [-4, 0.5, 10.625], [4, -0.5, -10.625], [-4, -0.5, -10.625], [4, -0.5, 10.625], [-4, -0.5, 10.625]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush6
+  pos: [4, -0.25, -16.75]
+  scale: [0.5, 1.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, -0.75, -0.25], [0.25, -0.75, -0.25], [-0.25, -0.25, 0.25], [0.25, -0.25, 0.25], [-0.25, 0.75, -0.25], [0.25, 0.75, -0.25], [-0.25, 0.75, 0.25], [0.25, 0.75, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush7
+  pos: [4, -0.75, -16.125]
+  scale: [0.5, 0.5, 1.75]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.25, -0.375], [0.25, 0.25, -0.375], [-0.25, -0.25, -0.875], [0.25, -0.25, -0.875], [-0.25, 0.25, 0.375], [0.25, 0.25, 0.375], [-0.25, -0.25, 0.875], [0.25, -0.25, 0.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush8
+  pos: [4, 1.25, -16.75]
+  scale: [0.5, 1.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.75, -0.25], [-0.25, 0.75, -0.25], [0.25, 0.25, 0.25], [-0.25, 0.25, 0.25], [0.25, -0.75, -0.25], [-0.25, -0.75, -0.25], [0.25, -0.75, 0.25], [-0.25, -0.75, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush9
+  pos: [4, -0.5, -15.5]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0, -0.25], [0.25, 0, -0.25], [-0.25, -0.5, 0.25], [0.25, -0.5, 0.25], [-0.25, 0.5, -0.25], [0.25, 0.5, -0.25], [-0.25, 0.5, 0.25], [0.25, 0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush10
+  pos: [4, 1.75, -16.125]
+  scale: [0.5, 0.5, 1.75]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, -0.25, -0.375], [-0.25, -0.25, -0.375], [0.25, 0.25, -0.875], [-0.25, 0.25, -0.875], [0.25, -0.25, 0.375], [-0.25, -0.25, 0.375], [0.25, 0.25, 0.875], [-0.25, 0.25, 0.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush11
+  pos: [4, 1.5, -15.5]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, -0, -0.25], [-0.25, -0, -0.25], [0.25, 0.5, 0.25], [-0.25, 0.5, 0.25], [0.25, -0.5, -0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush12
+  pos: [-4, -0.25, -16.75]
+  scale: [0.5, 1.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, -0.75, -0.25], [0.25, -0.75, -0.25], [-0.25, -0.25, 0.25], [0.25, -0.25, 0.25], [-0.25, 0.75, -0.25], [0.25, 0.75, -0.25], [-0.25, 0.75, 0.25], [0.25, 0.75, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush13
+  pos: [-4, -0.75, -16.125]
+  scale: [0.5, 0.5, 1.75]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.25, -0.375], [0.25, 0.25, -0.375], [-0.25, -0.25, -0.875], [0.25, -0.25, -0.875], [-0.25, 0.25, 0.375], [0.25, 0.25, 0.375], [-0.25, -0.25, 0.875], [0.25, -0.25, 0.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush14
+  pos: [-4, 1.25, -16.75]
+  scale: [0.5, 1.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.75, -0.25], [-0.25, 0.75, -0.25], [0.25, 0.25, 0.25], [-0.25, 0.25, 0.25], [0.25, -0.75, -0.25], [-0.25, -0.75, -0.25], [0.25, -0.75, 0.25], [-0.25, -0.75, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush15
+  pos: [-4, -0.5, -15.5]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0, -0.25], [0.25, 0, -0.25], [-0.25, -0.5, 0.25], [0.25, -0.5, 0.25], [-0.25, 0.5, -0.25], [0.25, 0.5, -0.25], [-0.25, 0.5, 0.25], [0.25, 0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush16
+  pos: [-4, 1.75, -16.125]
+  scale: [0.5, 0.5, 1.75]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, -0.25, -0.375], [-0.25, -0.25, -0.375], [0.25, 0.25, -0.875], [-0.25, 0.25, -0.875], [0.25, -0.25, 0.375], [-0.25, -0.25, 0.375], [0.25, 0.25, 0.875], [-0.25, 0.25, 0.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush17
+  pos: [-4, 1.5, -15.5]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, -0, -0.25], [-0.25, -0, -0.25], [0.25, 0.5, 0.25], [-0.25, 0.5, 0.25], [0.25, -0.5, -0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush18
+  pos: [-5, 0, -37]
+  scale: [2, 1, 6]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[1, 0.5, -3], [-1, 0.5, -3], [1, 0.5, 3], [-1, 0.5, 1], [1, -0.5, -3], [-1, -0.5, -3], [1, -0.5, 3], [-1, -0.5, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush19
+  pos: [5, 0, -37]
+  scale: [2, 1, 6]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[1, 0.5, -3], [-1, 0.5, -3], [1, 0.5, 1], [-1, 0.5, 3], [1, -0.5, -3], [-1, -0.5, -3], [1, -0.5, 1], [-1, -0.5, 3]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush20
+  pos: [0, 0, -38.75]
+  scale: [8, 1, 2.5]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[4, 0.5, -1.25], [-4, 0.5, -1.25], [4, 0.5, 1.25], [-4, 0.5, 1.25], [4, -0.5, -1.25], [-4, -0.5, -1.25], [4, -0.5, 1.25], [-4, -0.5, 1.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush21
+  pos: [-15, 0.5, 0]
+  scale: [10, 1, 32]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-1, 0.5, -16], [-5, 0.5, -16], [5, 0.5, 16], [1, 0.5, 16], [-1, -0.5, -16], [-5, -0.5, -16], [5, -0.5, 16], [1, -0.5, 16]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush22
+  pos: [14, 0.5, 0]
+  scale: [8, 1, 32]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[4, 0.5, -16], [-0, 0.5, -16], [0, 0.5, 16], [-4, 0.5, 16], [4, -0.5, -16], [-0, -0.5, -16], [0, -0.5, 16], [-4, -0.5, 16]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush23
+  pos: [22, 0.5, 8]
+  scale: [16, 1, 16]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[8, 0.5, -8], [-6, 0.5, -8], [8, 0.5, 8], [-8, 0.5, 8], [8, -0.5, -8], [-6, -0.5, -8], [8, -0.5, 8], [-8, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush24
+  pos: [0, 2.375, 0]
+  scale: [4, 3.25, 4]
+  look: {mesh: cube, color: '#4a719a'}
+  body: {type: fixed, shape: hull, points: [[2, 1.625, -2], [-2, 1.625, -2], [2, 1.625, 2], [-2, 1.625, 2], [2, -1.625, -2], [-2, -1.625, -2], [2, -1.625, 2], [-2, -1.625, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8jumpspawn02b-4, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush25
+  pos: [-2.125, 2.5, 0]
+  scale: [0.25, 3.5, 4.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.125, 1.5, -2], [-0.125, 1.75, -2.25], [0.125, 1.5, 2], [-0.125, 1.75, 2.25], [0.125, -1.75, -2], [-0.125, -1.75, -2.25], [0.125, -1.75, 2], [-0.125, -1.75, 2.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush26
+  pos: [2.125, 2.5, 0]
+  scale: [0.25, 3.5, 4.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.125, 1.75, -2.25], [-0.125, 1.5, -2], [0.125, 1.75, 2.25], [-0.125, 1.5, 2], [0.125, -1.75, -2.25], [-0.125, -1.75, -2], [0.125, -1.75, 2.25], [-0.125, -1.75, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush27
+  pos: [0, 2.5, -2.125]
+  scale: [4.5, 3.5, 0.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2, 1.5, 0.125], [2.25, 1.75, -0.125], [-2, 1.5, 0.125], [-2.25, 1.75, -0.125], [2, -1.75, 0.125], [2.25, -1.75, -0.125], [-2, -1.75, 0.125], [-2.25, -1.75, -0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush28
+  pos: [0, 2.5, 2.125]
+  scale: [4.5, 3.5, 0.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.25, 1.75, 0.125], [2, 1.5, -0.125], [-2.25, 1.75, 0.125], [-2, 1.5, -0.125], [2.25, -1.75, 0.125], [2, -1.75, -0.125], [-2.25, -1.75, 0.125], [-2, -1.75, -0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush29
+  pos: [-4.375, 2.375, 2.125]
+  scale: [4.25, 3.75, 0.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.125, 1.875, 0.125], [2.125, 1.4338, -0.125], [-2.125, -1.375, 0.125], [-1.875, -1.625, -0.125], [2.125, -1.625, 0.125], [2.125, -1.6397, -0.125], [-2.125, -1.875, 0.125], [-1.875, -1.875, -0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush30
+  pos: [-4.25, 2.375, 0]
+  scale: [4, 3.25, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2, 1.625, -2], [-2, -1.375, -2], [2, 1.625, 2], [-2, -1.375, 2], [2, -1.625, -2], [-2, -1.625, -2], [2, -1.625, 2], [-2, -1.625, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush31
+  pos: [-4.375, 2.125, -2.125]
+  scale: [4.25, 4.25, 0.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.125, 1.6838, 0.125], [2.125, 2.125, -0.125], [-1.875, -1.375, 0.125], [-2.125, -1.125, -0.125], [2.125, -1.4191, 0.125], [2.125, -1.375, -0.125], [-1.875, -2.125, 0.125], [-2.125, -2.125, -0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush32
+  pos: [-2.125, 2.375, -4.375]
+  scale: [0.25, 3.75, 4.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-0.125, 1.875, 2.125], [0.125, 1.4338, 2.125], [-0.125, -1.375, -2.125], [0.125, -1.625, -1.875], [-0.125, -1.625, 2.125], [0.125, -1.6397, 2.125], [-0.125, -1.875, -2.125], [0.125, -1.875, -1.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush33
+  pos: [0, 2.375, -4.25]
+  scale: [4, 3.25, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2, 1.625, 2], [2, -1.375, -2], [-2, 1.625, 2], [-2, -1.375, -2], [2, -1.625, 2], [2, -1.625, -2], [-2, -1.625, 2], [-2, -1.625, -2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush34
+  pos: [2.125, 2.125, -4.375]
+  scale: [0.25, 4.25, 4.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-0.125, 1.6838, 2.125], [0.125, 2.125, 2.125], [-0.125, -1.375, -1.875], [0.125, -1.125, -2.125], [-0.125, -1.4191, 2.125], [0.125, -1.375, 2.125], [-0.125, -2.125, -1.875], [0.125, -2.125, -2.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush35
+  pos: [4.375, 2.375, -2.125]
+  scale: [4.25, 3.75, 0.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2.125, 1.875, -0.125], [-2.125, 1.4338, 0.125], [2.125, -1.375, -0.125], [1.875, -1.625, 0.125], [-2.125, -1.625, -0.125], [-2.125, -1.6397, 0.125], [2.125, -1.875, -0.125], [1.875, -1.875, 0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush36
+  pos: [4.25, 2.375, 0]
+  scale: [4, 3.25, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2, 1.625, 2], [2, -1.375, 2], [-2, 1.625, -2], [2, -1.375, -2], [-2, -1.625, 2], [2, -1.625, 2], [-2, -1.625, -2], [2, -1.625, -2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush37
+  pos: [4.375, 2.125, 2.125]
+  scale: [4.25, 4.25, 0.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2.125, 1.6838, -0.125], [-2.125, 2.125, 0.125], [1.875, -1.375, -0.125], [2.125, -1.125, 0.125], [-2.125, -1.4191, -0.125], [-2.125, -1.375, 0.125], [1.875, -2.125, -0.125], [2.125, -2.125, 0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush38
+  pos: [2.125, 2.375, 4.375]
+  scale: [0.25, 3.75, 4.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.125, 1.875, -2.125], [-0.125, 1.4338, -2.125], [0.125, -1.375, 2.125], [-0.125, -1.625, 1.875], [0.125, -1.625, -2.125], [-0.125, -1.6397, -2.125], [0.125, -1.875, 2.125], [-0.125, -1.875, 1.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush39
+  pos: [0, 2.375, 4.25]
+  scale: [4, 3.25, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2, 1.625, -2], [-2, -1.375, 2], [2, 1.625, -2], [2, -1.375, 2], [-2, -1.625, -2], [-2, -1.625, 2], [2, -1.625, -2], [2, -1.625, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush40
+  pos: [-2.125, 2.125, 4.375]
+  scale: [0.25, 4.25, 4.25]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.125, 1.6838, -2.125], [-0.125, 2.125, -2.125], [0.125, -1.375, 1.875], [-0.125, -1.125, 2.125], [0.125, -1.4191, -2.125], [-0.125, -1.375, -2.125], [0.125, -2.125, 1.875], [-0.125, -2.125, 2.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush41
+  pos: [0, -1, 0]
+  scale: [56, 2, 28]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[28, 1, -14], [-28, 1, -14], [28, 1, 14], [-28, 1, 14], [26, -1, -12], [-26, -1, -12], [26, -1, 12], [-26, -1, 12]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1broke, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush42
+  pos: [-30.75, 3.625, 2]
+  scale: [5.5, 7.25, 28]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-2.75, 3.625, 14], [1.25, 3.625, 12], [-2.75, 3.625, -12], [1.25, 3.625, -14], [-1.25, -3.625, 14], [2.75, -3.625, 12], [-1.25, -3.625, -12], [2.75, -3.625, -14]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1broke, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush43
+  pos: [-29, -6, 2]
+  scale: [6, 12, 28]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-3, 6, 14], [1, 6, 12], [-3, 6, -12], [1, 6, -14], [-1, -6, 14], [3, -6, 12], [-1, -6, -12], [3, -6, -14]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1broke, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush44
+  pos: [23, 0.5, -8]
+  scale: [14, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[7, 0.5, -8], [-5, 0.5, -8], [7, 0.5, 8], [-7, 0.5, 8], [7, -0.5, -8], [-5, -0.5, -8], [7, -0.5, 8], [-7, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush45
+  pos: [-24, 7.5, 11]
+  scale: [4, 1, 10]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, -1], [-2, 0.5, -5], [2, 0.5, 5], [-2, 0.5, 5], [2, -0.5, -1], [-2, -0.5, -5], [2, -0.5, 5], [-2, -0.5, 5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush46
+  pos: [-38, 8.25, 6]
+  scale: [5, 0.5, 5]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[2, 0.25, -2], [-2, 0.25, -2], [2, 0.25, 2], [-2, 0.25, 2], [2.5, -0.25, -2.5], [-2.5, -0.25, -2.5], [2.5, -0.25, 2.5], [-2.5, -0.25, 2.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush47
+  pos: [0, 7.375, -20]
+  scale: [59.5, 0.75, 5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[29.75, 0.375, -2.5], [-29.75, 0.375, -2.5], [29.75, 0.375, 2.5], [-29.75, 0.375, 2.5], [29.75, -0.375, -2.5], [-29.75, -0.375, -2.5], [29.75, -0.375, 2.5], [-29.75, -0.375, 2.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush48
+  pos: [0, 7.375, -16]
+  scale: [8, 0.75, 3]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[4, 0.375, -1.5], [-4, 0.375, -1.5], [2, 0.375, 1.5], [-2, 0.375, 1.5], [4, -0.375, -1.5], [-4, -0.375, -1.5], [2, -0.375, 1.5], [-2, -0.375, 1.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush49
+  pos: [0, 7.375, -23.25]
+  scale: [10, 0.75, 1.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[4, 0.375, -0.75], [-4, 0.375, -0.75], [5, 0.375, 0.75], [-5, 0.375, 0.75], [4, -0.375, -0.75], [-4, -0.375, -0.75], [5, -0.375, 0.75], [-5, -0.375, 0.75]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush50
+  pos: [30.75, 3.625, -0]
+  scale: [5.5, 7.25, 28]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[2.75, 3.625, -14], [-1.25, 3.625, -12], [2.75, 3.625, 12], [-1.25, 3.625, 14], [1.25, -3.625, -14], [-2.75, -3.625, -12], [1.25, -3.625, 12], [-2.75, -3.625, 14]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1broke, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush51
+  pos: [29, -6, -0]
+  scale: [6, 12, 28]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[3, 6, -14], [-1, 6, -12], [3, 6, 12], [-1, 6, 14], [1, -6, -14], [-3, -6, -12], [1, -6, 12], [-3, -6, 14]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1broke, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush52
+  pos: [-7.75, 9.5, -86.5]
+  scale: [6.5, 1, 5]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[3.25, 0.5, -2.5], [-3.25, 0.5, -2.5], [3.25, 0.5, 2.5], [-3.25, 0.5, 2.5], [3.25, -0.5, -2.5], [-3.25, -0.5, -2.5], [3.25, -0.5, 2.5], [-3.25, -0.5, 2.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush53
+  pos: [37, 7.5, -8]
+  scale: [22, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[11, 0.5, -8], [-11, 0.5, -8], [11, 0.5, 8], [-11, 0.5, 8], [11, -0.5, -8], [-11, -0.5, -8], [11, -0.5, 8], [-11, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush54
+  pos: [-37, 7.5, -8]
+  scale: [22, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[11, 0.5, -8], [-11, 0.5, -8], [11, 0.5, 8], [-11, 0.5, 8], [11, -0.5, -8], [-11, -0.5, -8], [11, -0.5, 8], [-11, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush55
+  pos: [28, 7.5, -23.5]
+  scale: [4, 1, 1]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, -0.5], [-2, 0.5, -0.5], [2, 0.5, 0.5], [-2, 0.5, 0.5], [2, -0.5, -0.5], [-2, -0.5, -0.5], [2, -0.5, 0.5], [-2, -0.5, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush56
+  pos: [28, 7.5, -16.5]
+  scale: [4, 1, 1]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, -0.5], [-2, 0.5, -0.5], [2, 0.5, 0.5], [-2, 0.5, 0.5], [2, -0.5, -0.5], [-2, -0.5, -0.5], [2, -0.5, 0.5], [-2, -0.5, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush57
+  pos: [39, 7.5, -20]
+  scale: [18, 1, 8]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[9, 0.5, -4], [-9, 0.5, -4], [9, 0.5, 4], [-9, 0.5, 4], [9, -0.5, -4], [-9, -0.5, -4], [9, -0.5, 4], [-9, -0.5, 4]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush58
+  pos: [26.75, 7.5, -22.75]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.5, -0.25], [-0.25, 0.5, -0.25], [0.25, 0.25, 0.25], [-0.25, 0.25, 0.25], [0.25, -0.5, -0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush59
+  pos: [29.25, 7.5, -22.75]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.5, -0.25], [-0.25, 0.5, -0.25], [0.25, 0.25, 0.25], [-0.25, 0.25, 0.25], [0.25, -0.5, -0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush60
+  pos: [29.25, 7.5, -17.25]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.25, -0.25], [-0.25, 0.25, -0.25], [0.25, 0.5, 0.25], [-0.25, 0.5, 0.25], [0.25, -0.5, -0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush61
+  pos: [26.75, 7.5, -17.25]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.25, -0.25], [-0.25, 0.25, -0.25], [0.25, 0.5, 0.25], [-0.25, 0.5, 0.25], [0.25, -0.5, -0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush62
+  pos: [-28, 7.5, -16.5]
+  scale: [4, 1, 1]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[-2, 0.5, 0.5], [2, 0.5, 0.5], [-2, 0.5, -0.5], [2, 0.5, -0.5], [-2, -0.5, 0.5], [2, -0.5, 0.5], [-2, -0.5, -0.5], [2, -0.5, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush63
+  pos: [-28, 7.5, -23.5]
+  scale: [4, 1, 1]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[-2, 0.5, 0.5], [2, 0.5, 0.5], [-2, 0.5, -0.5], [2, 0.5, -0.5], [-2, -0.5, 0.5], [2, -0.5, 0.5], [-2, -0.5, -0.5], [2, -0.5, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush64
+  pos: [-39, 7.5, -20]
+  scale: [18, 1, 8]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[-9, 0.5, 4], [9, 0.5, 4], [-9, 0.5, -4], [9, 0.5, -4], [-9, -0.5, 4], [9, -0.5, 4], [-9, -0.5, -4], [9, -0.5, -4]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush65
+  pos: [-26.75, 7.5, -17.25]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.5, 0.25], [0.25, 0.5, 0.25], [-0.25, 0.25, -0.25], [0.25, 0.25, -0.25], [-0.25, -0.5, 0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush66
+  pos: [-29.25, 7.5, -17.25]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.5, 0.25], [0.25, 0.5, 0.25], [-0.25, 0.25, -0.25], [0.25, 0.25, -0.25], [-0.25, -0.5, 0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush67
+  pos: [-29.25, 7.5, -22.75]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.25, 0.25], [0.25, 0.25, 0.25], [-0.25, 0.5, -0.25], [0.25, 0.5, -0.25], [-0.25, -0.5, 0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush68
+  pos: [-26.75, 7.5, -22.75]
+  scale: [0.5, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.25, 0.25], [0.25, 0.25, 0.25], [-0.25, 0.5, -0.25], [0.25, 0.5, -0.25], [-0.25, -0.5, 0.25], [0.25, -0.5, 0.25], [-0.25, -0.5, -0.25], [0.25, -0.5, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush69
+  pos: [38, 8.25, 6]
+  scale: [5, 0.5, 5]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[2, 0.25, -2], [-2, 0.25, -2], [2, 0.25, 2], [-2, 0.25, 2], [2.5, -0.25, -2.5], [-2.5, -0.25, -2.5], [2.5, -0.25, 2.5], [-2.5, -0.25, 2.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush70
+  pos: [0, -14, 70.5]
+  scale: [256, 168, 8]
+  look: {mesh: cube, color: '#87b5d9'}
+  body: {type: fixed, shape: hull, points: [[-128, -84, 4], [-128, 84, 4], [-128, -84, -4], [-128, 84, -4], [128, -84, 4], [128, 84, 4], [128, -84, -4], [128, 84, -4]], friction: 0.8}
+  script: brush
+  props: {texture: harlequin_sky/jf-nebula_sky, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush71
+  pos: [-4, 6.875, -20]
+  scale: [1, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.5, 0.375, -0.5], [-0.5, 0.375, -0.5], [0.5, 0.375, 0.5], [-0.5, 0.375, 0.5], [0.5, -0.375, -0.5], [-0.5, -0.375, -0.5], [0.5, -0.375, 0.5], [-0.5, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush72
+  pos: [5.75, 2.5, -38.75]
+  scale: [0.5, 4, 1.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 2, 0.75], [0.25, 2, -0.75], [-0.25, 2, 0.25], [-0.25, 2, -0.75], [0.25, -2, 0.75], [0.25, -2, -0.75], [-0.25, -2, 0.25], [-0.25, -2, -0.75]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush73
+  pos: [5.002, 0.75, -39]
+  scale: [1.0039, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.502, 0.25, 0.5], [0.498, 0.25, -0.5], [0.498, 0.25, 0.5], [-0.502, 0.25, -0.5], [0.502, -0.25, 0.5], [0.498, -0.25, -0.5], [0.498, -0.25, 0.5], [-0.502, -0.25, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush74
+  pos: [5, 2.5, -39.75]
+  scale: [2, 4, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[1, 2, 0.25], [1, 2, -0.25], [-0.5, 2, 0.25], [-1, 2, -0.25], [1, -2, 0.25], [1, -2, -0.25], [-0.5, -2, 0.25], [-1, -2, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush75
+  pos: [5.002, 4.25, -39]
+  scale: [1.0039, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.502, 0.25, 0.5], [0.498, 0.25, -0.5], [0.498, 0.25, 0.5], [-0.502, 0.25, -0.5], [0.502, -0.25, 0.5], [0.498, -0.25, -0.5], [0.498, -0.25, 0.5], [-0.502, -0.25, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush76
+  pos: [4, 6.875, -20]
+  scale: [1, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.5, 0.375, -0.5], [-0.5, 0.375, -0.5], [0.5, 0.375, 0.5], [-0.5, 0.375, 0.5], [0.5, -0.375, -0.5], [-0.5, -0.375, -0.5], [0.5, -0.375, 0.5], [-0.5, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush77
+  pos: [-15.75, 8.75, -23.502]
+  scale: [0.5, 1, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.5, -0.502], [-0.25, -0.5, -0.498], [-0.25, 0.5, -0.498], [-0.25, -0.5, 0.502], [0.25, 0.5, -0.502], [0.25, -0.5, -0.498], [0.25, 0.5, -0.498], [0.25, -0.5, 0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush78
+  pos: [-14, 9, -24.25]
+  scale: [4, 1.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-2, 0.75, -0.25], [-2, -0.75, -0.25], [-2, 0.25, 0.25], [-2, -0.75, 0.25], [2, 0.75, -0.25], [2, -0.75, -0.25], [2, 0.25, 0.25], [2, -0.75, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush79
+  pos: [-12.25, 8.75, -23.502]
+  scale: [0.5, 1, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.5, -0.502], [-0.25, -0.5, -0.498], [-0.25, 0.5, -0.498], [-0.25, -0.5, 0.502], [0.25, 0.5, -0.502], [0.25, -0.5, -0.498], [0.25, 0.5, -0.498], [0.25, -0.5, 0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush80
+  pos: [-14, 8, -23.5]
+  scale: [4, 0.5, 2]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-2, 0.25, -1], [-2, -0.25, -1], [-2, 0.25, 0.5], [-2, -0.25, 1], [2, 0.25, -1], [2, -0.25, -1], [2, 0.25, 0.5], [2, -0.25, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush81
+  pos: [12.25, 8.75, -23.502]
+  scale: [0.5, 1, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.5, -0.502], [-0.25, -0.5, -0.498], [-0.25, 0.5, -0.498], [-0.25, -0.5, 0.502], [0.25, 0.5, -0.502], [0.25, -0.5, -0.498], [0.25, 0.5, -0.498], [0.25, -0.5, 0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush82
+  pos: [14, 9, -24.25]
+  scale: [4, 1.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-2, 0.75, -0.25], [-2, -0.75, -0.25], [-2, 0.25, 0.25], [-2, -0.75, 0.25], [2, 0.75, -0.25], [2, -0.75, -0.25], [2, 0.25, 0.25], [2, -0.75, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush83
+  pos: [15.75, 8.75, -23.502]
+  scale: [0.5, 1, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.5, -0.502], [-0.25, -0.5, -0.498], [-0.25, 0.5, -0.498], [-0.25, -0.5, 0.502], [0.25, 0.5, -0.502], [0.25, -0.5, -0.498], [0.25, 0.5, -0.498], [0.25, -0.5, 0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush84
+  pos: [14, 8, -23.5]
+  scale: [4, 0.5, 2]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-2, 0.25, -1], [-2, -0.25, -1], [-2, 0.25, 0.5], [-2, -0.25, 1], [2, 0.25, -1], [2, -0.25, -1], [2, 0.25, 0.5], [2, -0.25, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush85
+  pos: [-5.75, 2.5, -39]
+  scale: [0.5, 4, 2]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 2, -1], [-0.25, 2, -1], [0.25, 2, 0.5], [-0.25, 2, 1], [0.25, -2, -1], [-0.25, -2, -1], [0.25, -2, 0.5], [-0.25, -2, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush86
+  pos: [-5, 0.75, -39.002]
+  scale: [1, 0.5, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.5, 0.25, -0.502], [-0.5, 0.25, -0.498], [0.5, 0.25, -0.498], [-0.5, 0.25, 0.502], [0.5, -0.25, -0.502], [-0.5, -0.25, -0.498], [0.5, -0.25, -0.498], [-0.5, -0.25, 0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush87
+  pos: [-4.75, 2.5, -39.75]
+  scale: [1.5, 4, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.75, 2, -0.25], [-0.75, 2, -0.25], [0.25, 2, 0.25], [-0.75, 2, 0.25], [0.75, -2, -0.25], [-0.75, -2, -0.25], [0.25, -2, 0.25], [-0.75, -2, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush88
+  pos: [-5, 4.25, -39.002]
+  scale: [1, 0.5, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.5, 0.25, -0.502], [-0.5, 0.25, -0.498], [0.5, 0.25, -0.498], [-0.5, 0.25, 0.502], [0.5, -0.25, -0.502], [-0.5, -0.25, -0.498], [0.5, -0.25, -0.498], [-0.5, -0.25, 0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush89
+  pos: [-35.502, 8.25, 15.5]
+  scale: [1.0039, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.502, 0.25, -0.5], [-0.498, 0.25, 0.5], [-0.498, 0.25, -0.5], [0.502, 0.25, 0.5], [-0.502, -0.25, -0.5], [-0.498, -0.25, 0.5], [-0.498, -0.25, -0.5], [0.502, -0.25, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush90
+  pos: [-35.25, 11, 16.25]
+  scale: [1.5, 6, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 3, -0.25], [-0.75, 3, -0.25], [0.75, 3, 0.25], [-0.75, 3, 0.25], [0.25, -3, -0.25], [-0.75, -3, -0.25], [0.75, -3, 0.25], [-0.75, -3, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush91
+  pos: [-35.502, 12.75, 15.5]
+  scale: [1.0039, 2.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.502, 1.25, -0.5], [-0.498, 1.25, 0.5], [-0.498, 1.25, -0.5], [0.502, 1.25, 0.5], [-0.502, -1.25, -0.5], [-0.498, -1.25, 0.5], [-0.498, -1.25, -0.5], [0.502, -1.25, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush92
+  pos: [-47, 14.5, 4]
+  scale: [10, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[5, 0.5, -8], [-5, 0.5, -8], [5, 0.5, 8], [-5, 0.5, 8], [5, -0.5, -8], [-5, -0.5, -8], [5, -0.5, 8], [-5, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush93
+  pos: [0, 67.75, -26.75]
+  scale: [256, 4.5, 202.5]
+  look: {mesh: cube, color: '#87b5d9'}
+  body: {type: fixed, shape: hull, points: [[-128, -2.25, 101.25], [-128, 2.25, 101.25], [-128, -2.25, -101.25], [-128, 2.25, -101.25], [128, -2.25, 101.25], [128, 2.25, 101.25], [128, -2.25, -101.25], [128, 2.25, -101.25]], friction: 0.8}
+  script: brush
+  props: {texture: harlequin_sky/jf-nebula_sky, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush94
+  pos: [-124, -14, -26.75]
+  scale: [8, 168, 202.5]
+  look: {mesh: cube, color: '#87b5d9'}
+  body: {type: fixed, shape: hull, points: [[-4, -84, 101.25], [-4, 84, 101.25], [-4, -84, -101.25], [-4, 84, -101.25], [4, -84, 101.25], [4, 84, 101.25], [4, -84, -101.25], [4, 84, -101.25]], friction: 0.8}
+  script: brush
+  props: {texture: harlequin_sky/jf-nebula_sky, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush95
+  pos: [124, -14, -26.75]
+  scale: [8, 168, 202.5]
+  look: {mesh: cube, color: '#87b5d9'}
+  body: {type: fixed, shape: hull, points: [[-4, -84, 101.25], [-4, 84, 101.25], [-4, -84, -101.25], [-4, 84, -101.25], [4, -84, 101.25], [4, 84, 101.25], [4, -84, -101.25], [4, 84, -101.25]], friction: 0.8}
+  script: brush
+  props: {texture: harlequin_sky/jf-nebula_sky, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush96
+  pos: [0, -97, -26.75]
+  scale: [256, 2, 202.5]
+  look: {mesh: cube, color: '#87b5d9'}
+  body: {type: fixed, shape: hull, points: [[-128, -1, 101.25], [-128, 1, 101.25], [-128, -1, -101.25], [-128, 1, -101.25], [128, -1, 101.25], [128, 1, 101.25], [128, -1, -101.25], [128, 1, -101.25]], friction: 0.8}
+  script: brush
+  props: {texture: harlequin_sky/jf-nebula_sky, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush97
+  pos: [0, -14, -124]
+  scale: [256, 168, 8]
+  look: {mesh: cube, color: '#87b5d9'}
+  body: {type: fixed, shape: hull, points: [[-128, -84, 4], [-128, 84, 4], [-128, -84, -4], [-128, 84, -4], [128, -84, 4], [128, 84, 4], [128, -84, -4], [128, 84, -4]], friction: 0.8}
+  script: brush
+  props: {texture: harlequin_sky/jf-nebula_sky, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush98
+  pos: [0.5, 9.5, -81]
+  scale: [10, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[5, 0.5, -8], [-5, 0.5, -8], [5, 0.5, 8], [-5, 0.5, 8], [5, -0.5, -8], [-5, -0.5, -8], [5, -0.5, 8], [-5, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush99
+  pos: [8.75, 9.5, -86.5]
+  scale: [6.5, 1, 5]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[3.25, 0.5, -2.5], [-3.25, 0.5, -2.5], [3.25, 0.5, 2.5], [-3.25, 0.5, 2.5], [3.25, -0.5, -2.5], [-3.25, -0.5, -2.5], [3.25, -0.5, 2.5], [-3.25, -0.5, 2.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush100
+  pos: [0, 1, -41]
+  scale: [4, 3, 4]
+  look: {mesh: cube, color: '#9a564a'}
+  body: {type: fixed, shape: hull, points: [[2, 1.5, -2], [-2, 1.5, -2], [2, -0.5, 2], [-2, -0.5, 2], [2, 0.5, -2], [-2, 0.5, -2], [2, -1.5, 2], [-2, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_launchpad1, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush101
+  pos: [-2.25, 1, -41]
+  scale: [0.5, 3, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.25, 1.5, -2], [-0.25, 1.5, -2], [0.25, -0.5, 2], [-0.25, -0.5, 2], [0.25, 0.5, -2], [-0.25, 0.5, -2], [0.25, -1.5, 2], [-0.25, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush102
+  pos: [2.25, 1, -41]
+  scale: [0.5, 3, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.25, 1.5, -2], [-0.25, 1.5, -2], [0.25, -0.5, 2], [-0.25, -0.5, 2], [0.25, 0.5, -2], [-0.25, 0.5, -2], [0.25, -1.5, 2], [-0.25, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush103
+  pos: [0, 2.125, -43.25]
+  scale: [5, 1.25, 0.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.5, 0.625, -0.25], [-2.5, 0.625, -0.25], [2.5, 0.375, 0.25], [-2.5, 0.375, 0.25], [2.5, -0.375, -0.25], [-2.5, -0.375, -0.25], [2.5, -0.625, 0.25], [-2.5, -0.625, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush104
+  pos: [-7.75, 8.25, -81.5]
+  scale: [4, 3, 4]
+  look: {mesh: cube, color: '#9a564a'}
+  body: {type: fixed, shape: hull, points: [[2, 1.5, -2], [-2, 1.5, -2], [2, -0.5, 2], [-2, -0.5, 2], [2, 0.5, -2], [-2, 0.5, -2], [2, -1.5, 2], [-2, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_launchpad1, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush105
+  pos: [-10, 8.25, -81.5]
+  scale: [0.5, 3, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.25, 1.5, -2], [-0.25, 1.5, -2], [0.25, -0.5, 2], [-0.25, -0.5, 2], [0.25, 0.5, -2], [-0.25, 0.5, -2], [0.25, -1.5, 2], [-0.25, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush106
+  pos: [-5.5, 8.25, -81.5]
+  scale: [0.5, 3, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.25, 1.5, -2], [-0.25, 1.5, -2], [0.25, -0.5, 2], [-0.25, -0.5, 2], [0.25, 0.5, -2], [-0.25, 0.5, -2], [0.25, -1.5, 2], [-0.25, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush107
+  pos: [-7.75, 9.375, -83.75]
+  scale: [5, 1.25, 0.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.5, 0.625, -0.25], [-2.5, 0.625, -0.25], [2.5, 0.375, 0.25], [-2.5, 0.375, 0.25], [2.5, -0.375, -0.25], [-2.5, -0.375, -0.25], [2.5, -0.625, 0.25], [-2.5, -0.625, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush108
+  pos: [-7.75, 7.125, -79.25]
+  scale: [5, 1.25, 0.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.5, 0.625, -0.25], [-2.5, 0.625, -0.25], [2.5, 0.375, 0.25], [-2.5, 0.375, 0.25], [2.5, -0.375, -0.25], [-2.5, -0.375, -0.25], [2.5, -0.625, 0.25], [-2.5, -0.625, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush109
+  pos: [14, 7.375, -23.5]
+  scale: [8, 0.75, 2]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[2, 0.375, -1], [-2, 0.375, -1], [4, 0.375, 1], [-4, 0.375, 1], [2, -0.375, -1], [-2, -0.375, -1], [4, -0.375, 1], [-4, -0.375, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush110
+  pos: [-14, 7.375, -23.5]
+  scale: [8, 0.75, 2]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[2, 0.375, -1], [-2, 0.375, -1], [4, 0.375, 1], [-4, 0.375, 1], [2, -0.375, -1], [-2, -0.375, -1], [4, -0.375, 1], [-4, -0.375, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush111
+  pos: [-47, 11, 15.9707]
+  scale: [10, 6, 11.9414]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[5, 3, 5.9707], [5, 3, -0.9707], [-5, 3, -5.9707], [0, 3, -5.9707], [5, -3, 1.1102], [5, -3, -0.9707], [-0.9297, -3, -5.9707], [0, -3, -5.9707]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush112
+  pos: [-39, 11, 18.5]
+  scale: [6, 6, 7]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[3, 3, 3.5], [3, 3, -3.5], [-3, 3, 3.5], [-3, 3, -3.5], [3, -3, -2.5], [3, -3, -3.5], [-3, -3, -2.5], [-3, -3, -3.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush113
+  pos: [-49.375, 11, 6]
+  scale: [4.75, 6, 8]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-2.375, 3, 4], [2.375, 3, 4], [-2.375, 3, -4], [2.375, 3, -4], [1.375, -3, 4], [2.375, -3, 4], [1.375, -3, -4], [2.375, -3, -4]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush114
+  pos: [37, 7.5, 8]
+  scale: [22, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[11, 0.5, -8], [-11, 0.5, -8], [11, 0.5, 8], [-11, 0.5, 8], [11, -0.5, -8], [-11, -0.5, -8], [11, -0.5, 8], [-11, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush115
+  pos: [-37, 7.5, 8]
+  scale: [22, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[11, 0.5, -8], [-11, 0.5, -8], [11, 0.5, 8], [-11, 0.5, 8], [11, -0.5, -8], [-11, -0.5, -8], [11, -0.5, 8], [-11, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush116
+  pos: [24, 7.5, 11]
+  scale: [4, 1, 10]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, -5], [-2, 0.5, -1], [2, 0.5, 5], [-2, 0.5, 5], [2, -0.5, -5], [-2, -0.5, -1], [2, -0.5, 5], [-2, -0.5, 5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush117
+  pos: [46.9163, 11, 16]
+  scale: [9.8326, 6, 12]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[4.9163, 3, -6], [0.0837, 3, -6], [-4.9163, 3, 6], [-4.9163, 3, -1], [0.0837, -2.8281, -6], [-4.9163, -3, -0.0718], [-0.7054, -3, -5.2109], [-4.9163, -3, -1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush118
+  pos: [49.375, 11, 6]
+  scale: [4.75, 6, 8]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[2.375, 3, -4], [-2.375, 3, -4], [2.375, 3, 4], [-2.375, 3, 4], [-1.375, -3, -4], [-2.375, -3, -4], [-1.375, -3, 4], [-2.375, -3, 4]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush119
+  pos: [39, 11, 18.5]
+  scale: [6, 6, 7]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[3, 3, 3.5], [3, 3, -3.5], [-3, 3, 3.5], [-3, 3, -3.5], [3, -3, -2.5], [3, -3, -3.5], [-3, -3, -2.5], [-3, -3, -3.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush120
+  pos: [35.5, 8.25, 15.502]
+  scale: [1, 0.5, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.5, 0.25, 0.502], [0.5, 0.25, 0.498], [-0.5, 0.25, 0.498], [0.5, 0.25, -0.502], [-0.5, -0.25, 0.502], [0.5, -0.25, 0.498], [-0.5, -0.25, 0.498], [0.5, -0.25, -0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush121
+  pos: [35.25, 11, 16.25]
+  scale: [1.5, 6, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.75, 3, 0.25], [0.75, 3, 0.25], [-0.25, 3, -0.25], [0.75, 3, -0.25], [-0.75, -3, 0.25], [0.75, -3, 0.25], [-0.25, -3, -0.25], [0.75, -3, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush122
+  pos: [35.5, 12.75, 15.502]
+  scale: [1, 2.5, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.5, 1.25, 0.502], [0.5, 1.25, 0.498], [-0.5, 1.25, 0.498], [0.5, 1.25, -0.502], [-0.5, -1.25, 0.502], [0.5, -1.25, 0.498], [-0.5, -1.25, 0.498], [0.5, -1.25, -0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush123
+  pos: [41, 14.5, 20]
+  scale: [22, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[11, 0.5, -8], [-11, 0.5, -8], [11, 0.5, 8], [-11, 0.5, 8], [11, -0.5, -8], [-11, -0.5, -8], [11, -0.5, 8], [-11, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush124
+  pos: [26, 15.75, 22.5]
+  scale: [4, 3, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2, 1.5, -0.5], [-2, 1.5, -0], [2, -0.5, -0.5], [2, -0.5, 0.5], [-2, 0.5, -0.5], [-2, 0.5, -0], [2, -1.5, -0.5], [2, -1.5, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush125
+  pos: [26, 15.75, 17.5]
+  scale: [4, 3, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2, 1.5, 0], [-2, 1.5, 0.5], [2, -0.5, -0.5], [2, -0.5, 0.5], [-2, 0.5, 0], [-2, 0.5, 0.5], [2, -1.5, -0.5], [2, -1.5, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush126
+  pos: [23.75, 16.875, 20]
+  scale: [0.5, 1.25, 5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.625, -2.5], [-0.25, 0.625, 2.5], [0.25, 0.375, -2.5], [0.25, 0.375, 2.5], [-0.25, -0.375, -2.5], [-0.25, -0.375, 2.5], [0.25, -0.625, -2.5], [0.25, -0.625, 2.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush127
+  pos: [29, 14.5, 20]
+  scale: [2, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[1, 0.5, -8], [-1, 0.5, -6], [1, 0.5, 8], [-1, 0.5, 6], [1, -0.5, -8], [-1, -0.5, -6], [1, -0.5, 8], [-1, -0.5, 6]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush128
+  pos: [26, 15.75, 20]
+  scale: [4, 3, 4]
+  look: {mesh: cube, color: '#4a749a'}
+  body: {type: fixed, shape: hull, points: [[2, -0.5, -2], [-2, 1.5, -2], [2, -0.5, 2], [-2, 1.5, 2], [2, -1.5, -2], [-2, 0.5, -2], [2, -1.5, 2], [-2, 0.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8jumpspawn02b-2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush129
+  pos: [33, 14.75, 22.5]
+  scale: [10, 1, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[5, 0.5, -0.5], [-5, 0.5, -0.5], [5, 0.5, 0.5], [-5, 0.5, 0.5], [5, -0.5, -0.5], [-5, -0.5, -0.5], [5, -0.5, 0.5], [-5, -0.5, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush130
+  pos: [33, 14.75, 17.5]
+  scale: [10, 1, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[5, 0.5, -0.5], [-5, 0.5, -0.5], [5, 0.5, 0.5], [-5, 0.5, 0.5], [5, -0.5, -0.5], [-5, -0.5, -0.5], [5, -0.5, 0.5], [-5, -0.5, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush131
+  pos: [33, 14.75, 20]
+  scale: [10, 1, 4]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[5, 0.5, -2], [-5, 0.5, -2], [5, 0.5, 2], [-5, 0.5, 2], [5, -0.5, -2], [-5, -0.5, -2], [5, -0.5, 2], [-5, -0.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush132
+  pos: [-41, 14.5, 20]
+  scale: [22, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[-11, 0.5, 8], [11, 0.5, 8], [-11, 0.5, -8], [11, 0.5, -8], [-11, -0.5, 8], [11, -0.5, 8], [-11, -0.5, -8], [11, -0.5, -8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush133
+  pos: [-26, 15.75, 17.5]
+  scale: [4, 3, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2, 1.5, 0.5], [2, 1.5, 0], [-2, -0.5, 0.5], [-2, -0.5, -0.5], [2, 0.5, 0.5], [2, 0.5, 0], [-2, -1.5, 0.5], [-2, -1.5, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush134
+  pos: [-26, 15.75, 22.5]
+  scale: [4, 3, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2, 1.5, -0], [2, 1.5, -0.5], [-2, -0.5, 0.5], [-2, -0.5, -0.5], [2, 0.5, -0], [2, 0.5, -0.5], [-2, -1.5, 0.5], [-2, -1.5, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush135
+  pos: [-23.75, 16.875, 20]
+  scale: [0.5, 1.25, 5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.625, 2.5], [0.25, 0.625, -2.5], [-0.25, 0.375, 2.5], [-0.25, 0.375, -2.5], [0.25, -0.375, 2.5], [0.25, -0.375, -2.5], [-0.25, -0.625, 2.5], [-0.25, -0.625, -2.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush136
+  pos: [-29, 14.5, 20]
+  scale: [2, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[-1, 0.5, 8], [1, 0.5, 6], [-1, 0.5, -8], [1, 0.5, -6], [-1, -0.5, 8], [1, -0.5, 6], [-1, -0.5, -8], [1, -0.5, -6]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush137
+  pos: [-26, 15.75, 20]
+  scale: [4, 3, 4]
+  look: {mesh: cube, color: '#4a749a'}
+  body: {type: fixed, shape: hull, points: [[-2, -0.5, 2], [2, 1.5, 2], [-2, -0.5, -2], [2, 1.5, -2], [-2, -1.5, 2], [2, 0.5, 2], [-2, -1.5, -2], [2, 0.5, -2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8jumpspawn02b-2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush138
+  pos: [-33, 14.75, 17.5]
+  scale: [10, 1, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-5, 0.5, 0.5], [5, 0.5, 0.5], [-5, 0.5, -0.5], [5, 0.5, -0.5], [-5, -0.5, 0.5], [5, -0.5, 0.5], [-5, -0.5, -0.5], [5, -0.5, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush139
+  pos: [-33, 14.75, 22.5]
+  scale: [10, 1, 1]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-5, 0.5, 0.5], [5, 0.5, 0.5], [-5, 0.5, -0.5], [5, 0.5, -0.5], [-5, -0.5, 0.5], [5, -0.5, 0.5], [-5, -0.5, -0.5], [5, -0.5, -0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush140
+  pos: [-33, 14.75, 20]
+  scale: [10, 1, 4]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-5, 0.5, 2], [5, 0.5, 2], [-5, 0.5, -2], [5, 0.5, -2], [-5, -0.5, 2], [5, -0.5, 2], [-5, -0.5, -2], [5, -0.5, -2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush141
+  pos: [47, 14.5, 4]
+  scale: [10, 1, 16]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[5, 0.5, -8], [-5, 0.5, -8], [5, 0.5, 8], [-5, 0.5, 8], [5, -0.5, -8], [-5, -0.5, -8], [5, -0.5, 8], [-5, -0.5, 8]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush142
+  pos: [40, 14.5, 10]
+  scale: [4, 1, 4]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, -2], [-2, 0.5, 1.9961], [2, 0.5, 2], [-2, 0.5, 2], [2, -0.5, -2], [-2, -0.5, 1.9961], [2, -0.5, 2], [-2, -0.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush143
+  pos: [-40, 14.5, 10]
+  scale: [4, 1, 4]
+  look: {mesh: cube, color: '#7a828f'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, 2], [-1.9961, 0.5, -2], [-2, 0.5, 2], [-2, 0.5, -2], [2, -0.5, 2], [-1.9961, -0.5, -2], [-2, -0.5, 2], [-2, -0.5, -2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8clangfloor05, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush144
+  pos: [53, 14.5, 21]
+  scale: [2, 1, 14]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[1, 0.5, -5], [-1, 0.5, -7], [1, 0.5, 7], [-1, 0.5, 7], [1, -0.5, -5], [-1, -0.5, -7], [1, -0.5, 7], [-1, -0.5, 7]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush145
+  pos: [-53, 14.5, 21]
+  scale: [2, 1, 14]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[1, 0.5, -7], [-1, 0.5, -5], [1, 0.5, 7], [-1, 0.5, 7], [1, -0.5, -7], [-1, -0.5, -5], [1, -0.5, 7], [-1, -0.5, 7]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush146
+  pos: [47, 14.5, 29]
+  scale: [6, 1, 2]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[3, 0.5, -1], [-3, 0.5, -1], [3, 0.5, 1], [-1, 0.5, 1], [3, -0.5, -1], [-3, -0.5, -1], [3, -0.5, 1], [-1, -0.5, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush147
+  pos: [52, 14.5, 29]
+  scale: [4, 1, 2]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, -1], [-2, 0.5, -1], [2, 0.5, 1], [-2, 0.5, 1], [2, -0.5, -1], [-2, -0.5, -1], [2, -0.5, 1], [-2, -0.5, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush148
+  pos: [-51, 14.5, 29]
+  scale: [6, 1, 2]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[3, 0.5, -1], [-3, 0.5, -1], [3, 0.5, 1], [-3, 0.5, 1], [3, -0.5, -1], [-3, -0.5, -1], [3, -0.5, 1], [-3, -0.5, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush149
+  pos: [-46, 14.5, 29]
+  scale: [4, 1, 2]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[2, 0.5, -1], [-2, 0.5, -1], [0, 0.5, 1], [-2, 0.5, 1], [2, -0.5, -1], [-2, -0.5, -1], [0, -0.5, 1], [-2, -0.5, 1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush150
+  pos: [46.125, 15.5, 29.75]
+  scale: [0.25, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.125, 0.5, -0.25], [-0.125, 0.5, 0.25], [0.125, 0.25, -0.25], [0.125, 0.25, 0.25], [-0.125, -0.5, -0.25], [-0.125, -0.5, 0.25], [0.125, -0.5, -0.25], [0.125, -0.5, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush151
+  pos: [50, 15.875, 29.75]
+  scale: [8, 0.25, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[3.5, 0.125, -0.25], [-4, 0.125, -0.25], [4, 0.125, 0.25], [-4, 0.125, 0.25], [3.5, -0.125, -0.25], [-3.75, -0.125, -0.25], [4, -0.125, 0.25], [-3.75, -0.125, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush152
+  pos: [53.75, 15.375, 29.75]
+  scale: [0.5, 0.75, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.375, -0.25], [-0.25, 0.375, -0.25], [0.25, 0.375, 0.25], [-0.25, 0.375, 0.25], [0.25, -0.375, -0.25], [-0.25, -0.375, -0.25], [0.25, -0.375, 0.25], [-0.25, -0.375, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush153
+  pos: [-46.125, 15.5, 29.75]
+  scale: [0.25, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.125, 0.5, 0.25], [0.125, 0.5, -0.25], [-0.125, 0.25, 0.25], [-0.125, 0.25, -0.25], [0.125, -0.5, 0.25], [0.125, -0.5, -0.25], [-0.125, -0.5, 0.25], [-0.125, -0.5, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush154
+  pos: [-49.75, 15.875, 29.75]
+  scale: [7.5, 0.25, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-3.75, 0.125, 0.25], [3.75, 0.125, 0.25], [-3.75, 0.125, -0.25], [3.75, 0.125, -0.25], [-3.75, -0.125, 0.25], [3.5, -0.125, 0.25], [-3.75, -0.125, -0.25], [3.5, -0.125, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush155
+  pos: [-53.75, 15.375, 29.75]
+  scale: [0.5, 0.75, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 0.375, 0.25], [0.25, 0.375, 0.25], [-0.25, 0.375, -0.25], [0.25, 0.375, -0.25], [-0.25, -0.375, 0.25], [0.25, -0.375, 0.25], [-0.25, -0.375, -0.25], [0.25, -0.375, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush156
+  pos: [53.75, 15.875, 23]
+  scale: [0.5, 0.25, 14]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.125, -7], [-0.25, 0.125, -7], [0.25, 0.125, 7], [-0.25, 0.125, 6.5], [0.25, -0.125, -6.75], [-0.25, -0.125, -6.75], [0.25, -0.125, 7], [-0.25, -0.125, 6.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush157
+  pos: [53.75, 15.5, 16.125]
+  scale: [0.5, 1, 0.25]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.5, -0.125], [-0.25, 0.5, -0.125], [0.25, 0.25, 0.125], [-0.25, 0.25, 0.125], [0.25, -0.5, -0.125], [-0.25, -0.5, -0.125], [0.25, -0.5, 0.125], [-0.25, -0.5, 0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush158
+  pos: [-53.75, 15.875, 23]
+  scale: [0.5, 0.25, 14]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.125, -7], [-0.25, 0.125, -7], [0.25, 0.125, 7], [-0.25, 0.125, 7], [0.25, -0.125, -6.75], [-0.25, -0.125, -6.75], [0.25, -0.125, 7], [-0.25, -0.125, 7]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush159
+  pos: [-53.75, 15.5, 16.125]
+  scale: [0.5, 1, 0.25]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.5, -0.125], [-0.25, 0.5, -0.125], [0.25, 0.25, 0.125], [-0.25, 0.25, 0.125], [0.25, -0.5, -0.125], [-0.25, -0.5, -0.125], [0.25, -0.5, 0.125], [-0.25, -0.5, 0.125]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush160
+  pos: [53.25, 17, 28.5]
+  scale: [0.5, 4, 2]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 2, 1], [0.25, 2, 1], [-0.25, 2, -0.5], [0.25, 2, -1], [-0.25, -2, 1], [0.25, -2, 1], [-0.25, -2, -0.5], [0.25, -2, -1]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush161
+  pos: [52.25, 17, 29.25]
+  scale: [1.5, 4, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.75, 2, 0.25], [0.75, 2, 0.25], [-0.25, 2, -0.25], [0.75, 2, -0.25], [-0.75, -2, 0.25], [0.75, -2, 0.25], [-0.25, -2, -0.25], [0.75, -2, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush162
+  pos: [52.5, 15.25, 28.502]
+  scale: [1, 0.5, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.5, 0.25, 0.502], [0.5, 0.25, 0.498], [-0.5, 0.25, 0.498], [0.5, 0.25, -0.502], [-0.5, -0.25, 0.502], [0.5, -0.25, 0.498], [-0.5, -0.25, 0.498], [0.5, -0.25, -0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush163
+  pos: [52.5, 18.75, 28.502]
+  scale: [1, 0.5, 1.0039]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.5, 0.25, 0.502], [0.5, 0.25, 0.498], [-0.5, 0.25, 0.498], [0.5, 0.25, -0.502], [-0.5, -0.25, 0.502], [0.5, -0.25, 0.498], [-0.5, -0.25, 0.498], [0.5, -0.25, -0.502]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush164
+  pos: [-52.5, 17, 29.25]
+  scale: [2, 4, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-1, 2, -0.25], [-1, 2, 0.25], [0.5, 2, -0.25], [1, 2, 0.25], [-1, -2, -0.25], [-1, -2, 0.25], [0.5, -2, -0.25], [1, -2, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush165
+  pos: [-53.25, 17, 28.25]
+  scale: [0.5, 4, 1.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 2, -0.75], [-0.25, 2, 0.75], [0.25, 2, -0.25], [0.25, 2, 0.75], [-0.25, -2, -0.75], [-0.25, -2, 0.75], [0.25, -2, -0.25], [0.25, -2, 0.75]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush166
+  pos: [-52.502, 15.25, 28.5]
+  scale: [1.0039, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.502, 0.25, -0.5], [-0.498, 0.25, 0.5], [-0.498, 0.25, -0.5], [0.502, 0.25, 0.5], [-0.502, -0.25, -0.5], [-0.498, -0.25, 0.5], [-0.498, -0.25, -0.5], [0.502, -0.25, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush167
+  pos: [-52.502, 18.75, 28.5]
+  scale: [1.0039, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[-0.502, 0.25, -0.5], [-0.498, 0.25, 0.5], [-0.498, 0.25, -0.5], [0.502, 0.25, 0.5], [-0.502, -0.25, -0.5], [-0.498, -0.25, 0.5], [-0.498, -0.25, -0.5], [0.502, -0.25, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush168
+  pos: [40.875, 13.875, 10.875]
+  scale: [1, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.5, 0.375, -0.5], [-0.5, 0.375, -0.5], [0.5, 0.375, 0.5], [-0.5, 0.375, 0.5], [0.5, -0.375, -0.5], [-0.5, -0.375, -0.5], [0.5, -0.375, 0.5], [-0.5, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush169
+  pos: [-40.875, 13.875, 10.875]
+  scale: [1, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.5, 0.375, -0.5], [-0.5, 0.375, -0.5], [0.5, 0.375, 0.5], [-0.5, 0.375, 0.5], [0.5, -0.375, -0.5], [-0.5, -0.375, -0.5], [0.5, -0.375, 0.5], [-0.5, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush170
+  pos: [8.75, 8.25, -81.5]
+  scale: [4, 3, 4]
+  look: {mesh: cube, color: '#9a564a'}
+  body: {type: fixed, shape: hull, points: [[2, 1.5, -2], [-2, 1.5, -2], [2, -0.5, 2], [-2, -0.5, 2], [2, 0.5, -2], [-2, 0.5, -2], [2, -1.5, 2], [-2, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_launchpad1, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush171
+  pos: [6.5, 8.25, -81.5]
+  scale: [0.5, 3, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.25, 1.5, -2], [-0.25, 1.5, -2], [0.25, -0.5, 2], [-0.25, -0.5, 2], [0.25, 0.5, -2], [-0.25, 0.5, -2], [0.25, -1.5, 2], [-0.25, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush172
+  pos: [11, 8.25, -81.5]
+  scale: [0.5, 3, 4]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[0.25, 1.5, -2], [-0.25, 1.5, -2], [0.25, -0.5, 2], [-0.25, -0.5, 2], [0.25, 0.5, -2], [-0.25, 0.5, -2], [0.25, -1.5, 2], [-0.25, -1.5, 2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush173
+  pos: [8.75, 9.375, -83.75]
+  scale: [5, 1.25, 0.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.5, 0.625, -0.25], [-2.5, 0.625, -0.25], [2.5, 0.375, 0.25], [-2.5, 0.375, 0.25], [2.5, -0.375, -0.25], [-2.5, -0.375, -0.25], [2.5, -0.625, 0.25], [-2.5, -0.625, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush174
+  pos: [8.75, 7.125, -79.25]
+  scale: [5, 1.25, 0.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[2.5, 0.625, -0.25], [-2.5, 0.625, -0.25], [2.5, 0.375, 0.25], [-2.5, 0.375, 0.25], [2.5, -0.375, -0.25], [-2.5, -0.375, -0.25], [2.5, -0.625, 0.25], [-2.5, -0.625, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush175
+  pos: [0, 10.25, 29.375]
+  scale: [4, 4.5, 3.75]
+  look: {mesh: cube, color: '#4a749a'}
+  body: {type: fixed, shape: hull, points: [[-2, 2.25, 1.875], [2, 2.25, 1.875], [-2, -1.25, -1.875], [2, -1.25, -1.875], [-2, 1.25, 1.875], [2, 1.25, 1.875], [-2, -2.25, -1.875], [2, -2.25, -1.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8jumpspawn02b-2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush176
+  pos: [2.25, 10.25, 29.375]
+  scale: [0.5, 4.5, 3.75]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 2.25, 1.875], [0.25, 2.25, 1.875], [-0.25, -1.25, -1.875], [0.25, -1.25, -1.875], [-0.25, 1.25, 1.875], [0.25, 1.25, 1.875], [-0.25, -2.25, -1.875], [0.25, -2.25, -1.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush177
+  pos: [-2.25, 10.25, 29.375]
+  scale: [0.5, 4.5, 3.75]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-0.25, 2.25, 1.875], [0.25, 2.25, 1.875], [-0.25, -1.25, -1.875], [0.25, -1.25, -1.875], [-0.25, 1.25, 1.875], [0.25, 1.25, 1.875], [-0.25, -2.25, -1.875], [0.25, -2.25, -1.875]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush178
+  pos: [0, 12.25, 31.5]
+  scale: [5, 1.5, 0.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2.5, 0.75, 0.25], [2.5, 0.75, 0.25], [-2.5, 0.25, -0.25], [2.5, 0.25, -0.25], [-2.5, -0.25, 0.25], [2.5, -0.25, 0.25], [-2.5, -0.75, -0.25], [2.5, -0.75, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush179
+  pos: [0, 8.25, 27.25]
+  scale: [5, 1.5, 0.5]
+  look: {mesh: cube, color: '#e0a458'}
+  body: {type: fixed, shape: hull, points: [[-2.5, 0.75, 0.25], [2.5, 0.75, 0.25], [-2.5, 0.25, -0.25], [2.5, 0.25, -0.25], [-2.5, -0.25, 0.25], [2.5, -0.25, 0.25], [-2.5, -0.75, -0.25], [2.5, -0.75, -0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8warning2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush180
+  pos: [0, 32.5, -1]
+  scale: [12, 1, 10]
+  look: {mesh: cube, color: '#ffd166'}
+  body: {type: fixed, shape: hull, points: [[6, 0.5, -5], [-6, 0.5, -5], [6, 0.5, 5], [-6, 0.5, 5], [6, -0.5, -5], [-6, -0.5, -5], [6, -0.5, 5], [-6, -0.5, 5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8trimlight2, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush181
+  pos: [0.498, 28.002, 19.998]
+  scale: [0.02, 0.02, 0.02]
+  look: {mesh: cube, color: '#7c9a4a'}
+  body: {type: fixed, shape: hull, points: [[0.002, 0.002, -0.002], [-0.002, 0.002, -0.002], [0.002, 0.002, 0.002], [-0.002, 0.002, 0.002], [0.002, -0.002, -0.002], [-0.002, -0.002, -0.002], [0.002, -0.002, 0.002], [-0.002, -0.002, 0.002]], friction: 0.8}
+  script: brush
+  props: {texture: NULL, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush182
+  pos: [-3.625, 39.25, -3.75]
+  scale: [4.75, 0.5, 4.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[2.375, 0.25, -2.25], [-2.375, 0.25, -2.25], [2.375, 0.25, 2.25], [-2.375, 0.25, 2.25], [2.375, -0.25, -2.25], [-2.375, -0.25, -2.25], [2.375, -0.25, 2.25], [-2.375, -0.25, 2.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush183
+  pos: [-5.75, 36, -3.5]
+  scale: [0.5, 6, 4]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 3, 2], [0.25, 3, -2], [-0.25, 3, 2], [-0.25, 3, -2], [0.25, -3, 2], [0.25, -3, -2], [-0.25, -3, 2], [-0.25, -3, -2]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush184
+  pos: [-3.625, 36, -5.75]
+  scale: [4.75, 6, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[2.375, 3, -0.25], [-2.375, 3, -0.25], [2.375, 3, 0.25], [-2.375, 3, 0.25], [2.375, -3, -0.25], [-2.375, -3, -0.25], [2.375, -3, 0.25], [-2.375, -3, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush185
+  pos: [-11.5, 6, -22]
+  scale: [0.5, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.25, -0.5], [-0.25, 0.25, -0.5], [0.25, 0.25, 0.5], [-0.25, 0.25, 0.5], [0.25, -0.25, -0.25], [-0.25, -0.25, -0.25], [0.25, -0.25, 0.25], [-0.25, -0.25, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush186
+  pos: [-11.5, 6.625, -22]
+  scale: [0.5, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.375, -0.5], [-0.25, 0.375, -0.5], [0.25, 0.375, 0.5], [-0.25, 0.375, 0.5], [0.25, -0.375, -0.5], [-0.25, -0.375, -0.5], [0.25, -0.375, 0.5], [-0.25, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush187
+  pos: [-16.25, 6, -22]
+  scale: [0.5, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.25, -0.5], [-0.25, 0.25, -0.5], [0.25, 0.25, 0.5], [-0.25, 0.25, 0.5], [0.25, -0.25, -0.25], [-0.25, -0.25, -0.25], [0.25, -0.25, 0.25], [-0.25, -0.25, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush188
+  pos: [-16.25, 6.625, -22]
+  scale: [0.5, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.375, -0.5], [-0.25, 0.375, -0.5], [0.25, 0.375, 0.5], [-0.25, 0.375, 0.5], [0.25, -0.375, -0.5], [-0.25, -0.375, -0.5], [0.25, -0.375, 0.5], [-0.25, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush189
+  pos: [11.25, 6, -22]
+  scale: [0.5, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.25, -0.5], [-0.25, 0.25, -0.5], [0.25, 0.25, 0.5], [-0.25, 0.25, 0.5], [0.25, -0.25, -0.25], [-0.25, -0.25, -0.25], [0.25, -0.25, 0.25], [-0.25, -0.25, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush190
+  pos: [11.25, 6.625, -22]
+  scale: [0.5, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.375, -0.5], [-0.25, 0.375, -0.5], [0.25, 0.375, 0.5], [-0.25, 0.375, 0.5], [0.25, -0.375, -0.5], [-0.25, -0.375, -0.5], [0.25, -0.375, 0.5], [-0.25, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush191
+  pos: [16, 6, -22]
+  scale: [0.5, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.25, -0.5], [-0.25, 0.25, -0.5], [0.25, 0.25, 0.5], [-0.25, 0.25, 0.5], [0.25, -0.25, -0.25], [-0.25, -0.25, -0.25], [0.25, -0.25, 0.25], [-0.25, -0.25, 0.25]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush192
+  pos: [16, 6.625, -22]
+  scale: [0.5, 0.75, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: hull, points: [[0.25, 0.375, -0.5], [-0.25, 0.375, -0.5], [0.25, 0.375, 0.5], [-0.25, 0.375, 0.5], [0.25, -0.375, -0.5], [-0.25, -0.375, -0.5], [0.25, -0.375, 0.5], [-0.25, -0.375, 0.5]], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: brush193
+  pos: [0.5293, 27.3184, 0.4727]
+  scale: [0.02, 0.02, 0.02]
+  look: {mesh: cube, color: '#7c9a4a'}
+  body: {type: fixed, shape: hull, points: [[0.002, 0.002, -0.0039], [-0.002, 0.002, -0.0039], [0.002, 0.002, 0.0039], [-0.002, 0.002, 0.0039], [0.002, -0.002, -0.0039], [-0.002, -0.002, -0.0039], [0.002, -0.002, 0.0039], [-0.002, -0.002, 0.0039]], friction: 0.8}
+  script: brush
+  props: {texture: NULL, classname: worldspawn}
+  tags: [brush, worldspawn]
+- id: patch0
+  pos: [5.208, 2.5, -39.208]
+  scale: [0.7071, 3, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [0.7071, 3, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch1
+  pos: [45.75, 11, 0]
+  scale: [2.75, 6, 3]
+  look: {mesh: cube, color: '#829a4a'}
+  body: {type: fixed, shape: box, size: [2.75, 6, 3], friction: 0.8}
+  script: brush
+  props: {texture: 'savdm6ish/#teleport', classname: patch}
+  tags: [brush, patch]
+- id: patch2
+  pos: [-45.25, 11, 0]
+  scale: [2.75, 6, 3]
+  look: {mesh: cube, color: '#829a4a'}
+  body: {type: fixed, shape: box, size: [2.75, 6, 3], friction: 0.8}
+  script: brush
+  props: {texture: 'savdm6ish/#teleport', classname: patch}
+  tags: [brush, patch]
+- id: patch3
+  pos: [-14, 8.542, -23.708]
+  scale: [3, 0.7071, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [3, 0.7071, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch4
+  pos: [-5.208, 2.5, -39.208]
+  scale: [0.7071, 3, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [0.7071, 3, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch5
+  pos: [-0.0625, 10.0312, -80.0625]
+  scale: [2.625, 0.02, 2.625]
+  look: {mesh: cube, color: '#9a4a55'}
+  body: {type: fixed, shape: box, size: [2.625, 0.02, 2.625], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8alphaspawn, classname: patch}
+  tags: [brush, patch]
+- id: patch6
+  pos: [-35.708, 10, 15.708]
+  scale: [0.7071, 3, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [0.7071, 3, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch7
+  pos: [35.708, 10, 15.708]
+  scale: [0.7071, 3, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [0.7071, 3, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch8
+  pos: [-48.0625, 15.0312, 24.1875]
+  scale: [2.625, 0.02, 2.625]
+  look: {mesh: cube, color: '#9a4a55'}
+  body: {type: fixed, shape: box, size: [2.625, 0.02, 2.625], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8alphaspawn, classname: patch}
+  tags: [brush, patch]
+- id: patch9
+  pos: [52.708, 17, 28.708]
+  scale: [0.7071, 3, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [0.7071, 3, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch10
+  pos: [-52.708, 17, 28.708]
+  scale: [0.7071, 3, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [0.7071, 3, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch11
+  pos: [-3.25, 36, -3.5]
+  scale: [2.75, 6, 3]
+  look: {mesh: cube, color: '#829a4a'}
+  body: {type: fixed, shape: box, size: [2.75, 6, 3], friction: 0.8}
+  script: brush
+  props: {texture: 'savdm6ish/#teleport', classname: patch}
+  tags: [brush, patch]
+- id: patch12
+  pos: [48.1875, 15.0312, 24.1875]
+  scale: [2.625, 0.02, 2.625]
+  look: {mesh: cube, color: '#9a4a55'}
+  body: {type: fixed, shape: box, size: [2.625, 0.02, 2.625], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8alphaspawn, classname: patch}
+  tags: [brush, patch]
+- id: patch13
+  pos: [44.6875, 8.0312, -13.0625]
+  scale: [2.625, 0.02, 2.625]
+  look: {mesh: cube, color: '#9a4a55'}
+  body: {type: fixed, shape: box, size: [2.625, 0.02, 2.625], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8alphaspawn, classname: patch}
+  tags: [brush, patch]
+- id: patch14
+  pos: [-45.0625, 8.0312, -11.0625]
+  scale: [2.625, 0.02, 2.625]
+  look: {mesh: cube, color: '#9a4a55'}
+  body: {type: fixed, shape: box, size: [2.625, 0.02, 2.625], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8alphaspawn, classname: patch}
+  tags: [brush, patch]
+- id: patch15
+  pos: [-25.0625, 1.0312, 10.9375]
+  scale: [2.625, 0.02, 2.625]
+  look: {mesh: cube, color: '#9a4a55'}
+  body: {type: fixed, shape: box, size: [2.625, 0.02, 2.625], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8alphaspawn, classname: patch}
+  tags: [brush, patch]
+- id: patch16
+  pos: [25.9375, 1.0312, 10.9375]
+  scale: [2.625, 0.02, 2.625]
+  look: {mesh: cube, color: '#9a4a55'}
+  body: {type: fixed, shape: box, size: [2.625, 0.02, 2.625], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8alphaspawn, classname: patch}
+  tags: [brush, patch]
+- id: patch17
+  pos: [14, 8.542, -23.708]
+  scale: [3, 0.7071, 0.7071]
+  look: {mesh: cube, color: '#9a514a'}
+  body: {type: fixed, shape: box, size: [3, 0.7071, 0.7071], friction: 0.8}
+  script: brush
+  props: {texture: evil6_lights/e6v_light_s_nolight, classname: patch}
+  tags: [brush, patch]
+- id: patch18
+  pos: [-13.875, 6.417, -21.958]
+  scale: [4.25, 0.9571, 0.9571]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [4.25, 0.9571, 0.9571], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch19
+  pos: [13.625, 6.417, -21.958]
+  scale: [4.25, 0.9571, 0.9571]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [4.25, 0.9571, 0.9571], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: target_position-1
+  pos: [21.875, 13, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t6, target: }
+  tags: [marker, target_position]
+- id: brush194
+  pos: [4.25, 2.6719, 0]
+  scale: [4, 2.9688, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.9688, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t6, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: target_position-2
+  pos: [-21.875, 13, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t1, target: }
+  tags: [marker, target_position]
+- id: brush195
+  pos: [-4.25, 2.6719, 0]
+  scale: [4, 2.9688, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.9688, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t1, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: target_position-3
+  pos: [0, 26.5977, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t2, target: }
+  tags: [marker, target_position]
+- id: brush196
+  pos: [0, 4.1406, 0]
+  scale: [4, 0.2188, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 0.2188, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t2, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: target_position-4
+  pos: [0, 10.5, -14.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t3, target: }
+  tags: [marker, target_position]
+- id: brush197
+  pos: [0, 2.6719, -4.25]
+  scale: [4, 2.9688, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.9688, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t3, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: target_position-5
+  pos: [0.25, 12.75, -63.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t4, target: }
+  tags: [marker, target_position]
+- id: brush198
+  pos: [0, 1.6719, -41.125]
+  scale: [4, 2.4688, 4.25]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.4688, 4.25], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t4, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: brush199
+  pos: [0.5, -46.25, -26.75]
+  scale: [240, 2, 186.5]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [240, 2, 186.5], sensor: true}
+  script: trigger
+  props: {action: hurt, radius: 2.2, force: 14, sound: chime, target: , classname: trigger_hurt, targetname: }
+  tags: [trigger, trigger_hurt]
+- id: info_player_start-6
+  pos: [19.75, 13.5, -13]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_start, targetname: , target: }
+  tags: [spawn, info_player_start]
+- id: light-7
+  pos: [-34.375, 10.75, 14.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-8
+  pos: [-24.75, 3.25, -19.75]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-9
+  pos: [-4.8598, 2.5, -38.7347]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-10
+  pos: [4.7347, 2.5, -38.86]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: misc_model-11
+  pos: [45.5, 14, 0.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: brush200
+  pos: [45.75, 11.125, -0.125]
+  scale: [3, 5.25, 3.25]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [3, 5.25, 3.25], sensor: true}
+  script: trigger
+  props: {action: teleport, radius: 2.2, force: 14, sound: chime, target: tagat, classname: trigger_teleport, targetname: }
+  tags: [trigger, trigger_teleport]
+- id: misc_teleporter_dest-12
+  pos: [0, 8.5, -22.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_teleporter_dest, targetname: tagat, target: tagat}
+  tags: [marker, misc_teleporter_dest]
+- id: misc_model-13
+  pos: [45.5, 8, -0.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: misc_model-14
+  pos: [-45.5, 14, 0.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: brush201
+  pos: [-45.25, 11.125, -0.125]
+  scale: [3, 5.25, 3.25]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [3, 5.25, 3.25], sensor: true}
+  script: trigger
+  props: {action: teleport, radius: 2.2, force: 14, sound: chime, target: tagat1, classname: trigger_teleport, targetname: }
+  tags: [trigger, trigger_teleport]
+- id: misc_teleporter_dest-15
+  pos: [0, 8.75, -22.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_teleporter_dest, targetname: tagat1, target: tagat1}
+  tags: [marker, misc_teleporter_dest]
+- id: misc_model-16
+  pos: [-45.5, 8, -0.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: light-17
+  pos: [24, 3.75, -20.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: target_position-18
+  pos: [42, 18.7188, 5.25]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t5, target: }
+  tags: [marker, target_position]
+- id: brush202
+  pos: [38, 8.6406, 6]
+  scale: [4, 0.2188, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 0.2188, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t5, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: item_health25-19
+  pos: [-49, 15.5, -1]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_health25-20
+  pos: [-45, 15.5, -1]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: weapon_nex-21
+  pos: [0, 10.75, -80]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_nex, targetname: , target: }
+  tags: [pickup, weapon_nex]
+- id: item_armor1-22
+  pos: [-9.5, 10.75, -87.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-23
+  pos: [-6.5, 10.75, -87.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_health25-24
+  pos: [-8, 10.75, -86]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_armor1-25
+  pos: [7.25, 10.75, -87.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-26
+  pos: [10.25, 10.75, -87.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_health25-27
+  pos: [8.75, 10.75, -86]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_cells-28
+  pos: [4.5, 1, -37.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_cells, targetname: , target: }
+  tags: [pickup, item_cells]
+- id: item_cells-29
+  pos: [-4.5, 1, -37.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_cells, targetname: , target: }
+  tags: [pickup, item_cells]
+- id: item_armor25-30
+  pos: [0, 8.5, -16]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor25, targetname: , target: }
+  tags: [pickup, item_armor25]
+- id: misc_model-31
+  pos: [-13, 17.5, -92.25]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: misc_model-32
+  pos: [8.25, 39, -8.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: item_health100-33
+  pos: [0.0312, 26.8203, -0.0234]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health100, targetname: , target: }
+  tags: [pickup, item_health100]
+- id: target_position-34
+  pos: [-22, 23, -51.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t8, target: }
+  tags: [marker, target_position]
+- id: brush203
+  pos: [-7.75, 8.7969, -81.5]
+  scale: [4, 2.2188, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.2188, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t8, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: target_position-35
+  pos: [22, 23, -51.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t9, target: }
+  tags: [marker, target_position]
+- id: brush204
+  pos: [8.75, 8.7969, -81.5]
+  scale: [4, 2.2188, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.2188, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t9, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: light-36
+  pos: [34.125, 10.75, 14.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: item_armor1-37
+  pos: [30, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-38
+  pos: [32, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-39
+  pos: [34, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-40
+  pos: [36, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-41
+  pos: [-30, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-42
+  pos: [-32, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-43
+  pos: [-34, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-44
+  pos: [-36, 15.75, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_health25-45
+  pos: [45, 15.5, -1]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_health25-46
+  pos: [49, 15.5, -1]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: weapon_electro-47
+  pos: [48, 15.75, 24]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_electro, targetname: , target: }
+  tags: [pickup, weapon_electro]
+- id: weapon_electro-48
+  pos: [-48.25, 15.75, 24]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_electro, targetname: , target: }
+  tags: [pickup, weapon_electro]
+- id: item_cells-49
+  pos: [52.25, 15.5, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_cells, targetname: , target: }
+  tags: [pickup, item_cells]
+- id: item_armor1-50
+  pos: [52.25, 15.5, 22]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-51
+  pos: [52.25, 15.5, 18]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_cells-52
+  pos: [-52.25, 15.5, 19]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_cells, targetname: , target: }
+  tags: [pickup, item_cells]
+- id: item_armor1-53
+  pos: [-52.25, 15.5, 21]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-54
+  pos: [-52.25, 15.5, 17]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: light-55
+  pos: [50.375, 17, 26.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-56
+  pos: [-50.375, 17, 26.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-57
+  pos: [40.875, 10.75, 10.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: target_position-58
+  pos: [-42, 18.7188, 7]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t10, target: }
+  tags: [marker, target_position]
+- id: brush205
+  pos: [-37.875, 8.6406, 6]
+  scale: [4.25, 0.2188, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4.25, 0.2188, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t10, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: brush206
+  pos: [-26.0312, 16.3906, 19.8125]
+  scale: [4, 2.2813, 4.125]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.2813, 4.125], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t11, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: brush207
+  pos: [26.0312, 16.4062, 19.875]
+  scale: [4, 2.3125, 4]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 2.3125, 4], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t12, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: target_position-59
+  pos: [3.5, 28.5, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t11, target: }
+  tags: [marker, target_position]
+- id: target_position-60
+  pos: [-3.5, 28.5, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t12, target: }
+  tags: [marker, target_position]
+- id: item_armor25-61
+  pos: [0, 28.5, 20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor25, targetname: , target: }
+  tags: [pickup, item_armor25]
+- id: misc_model-62
+  pos: [-3.5, 39, -3.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: misc_model-63
+  pos: [-3.5, 33, -3.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: item_armor1-64
+  pos: [4, 33.5, -2]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-65
+  pos: [2, 33.5, -4]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_strength-66
+  pos: [4, 33.5, -4]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_strength, targetname: , target: }
+  tags: [pickup, item_strength]
+- id: misc_model-67
+  pos: [14, 17.5, -92]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_model, targetname: , target: }
+  tags: [marker, misc_model]
+- id: target_position-68
+  pos: [0, 11.4688, 29]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t14, target: }
+  tags: [marker, target_position]
+- id: brush208
+  pos: [0, 2.5156, 4.375]
+  scale: [4, 3.4688, 4.25]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 3.4688, 4.25], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t14, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: target_position-69
+  pos: [0.25, 33.9688, 6]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: target_position, targetname: t15, target: }
+  tags: [marker, target_position]
+- id: brush209
+  pos: [0.25, 10.8906, 29.375]
+  scale: [4, 3.7187, 3.75]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [4, 3.7187, 3.75], sensor: true}
+  script: trigger
+  props: {action: push, radius: 2.2, force: 14, sound: chime, target: t15, classname: trigger_push, targetname: }
+  tags: [trigger, trigger_push]
+- id: weapon_rocketlauncher-70
+  pos: [44.5, 8.75, -13.25]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_rocketlauncher, targetname: , target: }
+  tags: [pickup, weapon_rocketlauncher]
+- id: weapon_rocketlauncher-71
+  pos: [-45, 8.75, -11.25]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_rocketlauncher, targetname: , target: }
+  tags: [pickup, weapon_rocketlauncher]
+- id: item_rockets-72
+  pos: [-45, 8.75, -17]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: item_rockets-73
+  pos: [-45, 8.75, -15]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: item_rockets-74
+  pos: [45, 8.75, -17]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: item_rockets-75
+  pos: [45, 8.75, -19]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: weapon_grenadelauncher-76
+  pos: [-25, 1.75, 11]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_grenadelauncher, targetname: , target: }
+  tags: [pickup, weapon_grenadelauncher]
+- id: weapon_grenadelauncher-77
+  pos: [26, 1.75, 11]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_grenadelauncher, targetname: , target: }
+  tags: [pickup, weapon_grenadelauncher]
+- id: item_rockets-78
+  pos: [-27, 1.75, 7]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: item_rockets-79
+  pos: [-27, 1.75, 5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: item_rockets-80
+  pos: [27, 1.75, 5.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: item_rockets-81
+  pos: [27, 1.75, 7.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_rockets, targetname: , target: }
+  tags: [pickup, item_rockets]
+- id: light-82
+  pos: [-40.875, 10.75, 10.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-83
+  pos: [-24.875, 4.25, -6.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-84
+  pos: [-24.625, 4.25, 12.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-85
+  pos: [-24.875, 4.25, 5.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-86
+  pos: [-24.875, 4.25, -0.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-87
+  pos: [25.375, 4.25, 9.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-88
+  pos: [25.125, 4.25, 1.875]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-89
+  pos: [25.125, 4.25, -3.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: item_health25-90
+  pos: [24.75, 1.5, -13]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_health25-91
+  pos: [-27, 1.5, -13]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_health25-92
+  pos: [-25, 1.5, -13]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_health25-93
+  pos: [26.75, 1.5, -13]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_health25-94
+  pos: [19, 1.5, 21]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_health25-95
+  pos: [-19, 1.5, 21]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_health25, targetname: , target: }
+  tags: [pickup, item_health25]
+- id: item_armor1-96
+  pos: [-21.25, 1.5, 19]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-97
+  pos: [-17, 1.5, 19]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-98
+  pos: [17, 1.5, 19]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: item_armor1-99
+  pos: [21, 1.5, 19]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_armor1, targetname: , target: }
+  tags: [pickup, item_armor1]
+- id: brush210
+  pos: [-3.25, 36.125, -3.375]
+  scale: [3, 5.25, 3.25]
+  look: {mesh: cube, color: '#e5484d88'}
+  body: {type: fixed, shape: box, size: [3, 5.25, 3.25], sensor: true}
+  script: trigger
+  props: {action: teleport, radius: 2.2, force: 14, sound: chime, target: tagat2, classname: trigger_teleport, targetname: }
+  tags: [trigger, trigger_teleport]
+- id: misc_teleporter_dest-100
+  pos: [0, 9, -22.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#b48ce0'}
+  script: marker
+  props: {classname: misc_teleporter_dest, targetname: tagat2, target: tagat2}
+  tags: [marker, misc_teleporter_dest]
+- id: info_player_deathmatch-102
+  pos: [24, 9.25, 14]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-103
+  pos: [18, 9.25, -20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-104
+  pos: [0, 11.75, -87.75]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-105
+  pos: [40, 9.25, -22]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-106
+  pos: [46, 9.25, -8]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-107
+  pos: [-18.5, 9.25, -20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-108
+  pos: [-42, 9.25, -22]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-109
+  pos: [-38, 9.25, -22]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-110
+  pos: [38, 9.25, -22]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-111
+  pos: [0, 1.75, -19.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-112
+  pos: [-27, 1.75, -3]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-113
+  pos: [-27, 1.75, 1]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-114
+  pos: [27, 1.75, 1]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-115
+  pos: [27, 1.75, -3]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-116
+  pos: [-44.75, 9.25, -7.25]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-117
+  pos: [-50.25, 16, 7]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-118
+  pos: [-50.25, 16, 3.25]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-119
+  pos: [51.25, 16, 8.75]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-120
+  pos: [51.25, 16, 12.5]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-121
+  pos: [39, 16, 27]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-122
+  pos: [35.25, 16, 27]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-123
+  pos: [-37.5, 16, 27]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: info_player_deathmatch-124
+  pos: [-41.25, 16, 27]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#37e08b'}
+  script: spawn
+  props: {classname: info_player_deathmatch, targetname: , target: }
+  tags: [spawn, info_player_deathmatch]
+- id: patch20
+  pos: [13.7188, 2.0625, -22.0664]
+  scale: [4.25, 8.125, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [4.25, 8.125, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: patch21
+  pos: [13.7188, 2.0625, -22.0625]
+  scale: [4.25, 8.125, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [4.25, 8.125, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: patch22
+  pos: [0.1562, 25.1406, 3.25]
+  scale: [5.0625, 8.2188, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [5.0625, 8.2188, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: patch23
+  pos: [0.1562, 25.1406, 3.2461]
+  scale: [5.0625, 8.2188, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [5.0625, 8.2188, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: patch24
+  pos: [-13.7812, 2.0625, -22.0664]
+  scale: [4.25, 8.125, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [4.25, 8.125, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: patch25
+  pos: [-13.7812, 2.0625, -22.0625]
+  scale: [4.25, 8.125, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [4.25, 8.125, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: patch26
+  pos: [0.1562, 25.1406, -4.2383]
+  scale: [5.0625, 8.2188, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [5.0625, 8.2188, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: patch27
+  pos: [0.1562, 25.1406, -4.25]
+  scale: [5.0625, 8.2188, 0.02]
+  look: {mesh: cube, color: '#7a9a4a'}
+  body: {type: fixed, shape: box, size: [5.0625, 8.2188, 0.02], friction: 0.8}
+  script: brush
+  props: {texture: controlfactor/banner_blue, classname: patch}
+  tags: [brush, patch]
+- id: light-125
+  pos: [-4, 3.75, -20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-126
+  pos: [25.125, 4.25, -9.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-127
+  pos: [13.625, 3.5, -25.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-128
+  pos: [13.625, 3.5, -19.125]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-129
+  pos: [-13.875, 3.5, -25.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-130
+  pos: [-13.875, 3.5, -19.375]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-131
+  pos: [4, 3.75, -20]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-132
+  pos: [0, 4.25, -8]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-133
+  pos: [8, 4.25, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-134
+  pos: [-8, 4.25, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-135
+  pos: [0, 4.25, 8.25]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: patch28
+  pos: [3.375, 30.5, 3.25]
+  scale: [2.75, 3, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [2.75, 3, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch29
+  pos: [2.5, 31.5, 3.25]
+  scale: [1, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [1, 1, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch30
+  pos: [0, 31.25, 3.25]
+  scale: [4, 0.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [4, 0.5, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch31
+  pos: [-2.5, 31.5, 3.25]
+  scale: [1, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [1, 1, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch32
+  pos: [-3.375, 30.5, 3.25]
+  scale: [2.75, 3, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [2.75, 3, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch33
+  pos: [3.375, 30.5, -4.25]
+  scale: [2.75, 3, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [2.75, 3, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch34
+  pos: [-5.75, 33.5, -1]
+  scale: [0.5, 1, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [0.5, 1, 1], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch35
+  pos: [-3.125, 39.25, -0.75]
+  scale: [3.75, 0.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [3.75, 0.5, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch36
+  pos: [-0.75, 39.25, -1]
+  scale: [1, 0.5, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [1, 0.5, 1], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch37
+  pos: [-3.375, 30.5, -4.25]
+  scale: [2.75, 3, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [2.75, 3, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch38
+  pos: [2.5, 31.5, -4.25]
+  scale: [1, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [1, 1, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch39
+  pos: [0, 31.25, -4.25]
+  scale: [4, 0.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [4, 0.5, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch40
+  pos: [-2.5, 31.5, -4.25]
+  scale: [1, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [1, 1, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch41
+  pos: [-5.75, 36.25, -0.75]
+  scale: [0.5, 4.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [0.5, 4.5, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch42
+  pos: [-5.5, 39, -0.75]
+  scale: [1, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [1, 1, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch43
+  pos: [-0.5, 39.25, -3.25]
+  scale: [0.5, 0.5, 3.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [0.5, 0.5, 3.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch44
+  pos: [-0.75, 33.5, -5.75]
+  scale: [1, 1, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [1, 1, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch45
+  pos: [-0.5, 36.25, -5.75]
+  scale: [0.5, 4.5, 0.5]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [0.5, 4.5, 0.5], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: patch46
+  pos: [-0.5, 39, -5.5]
+  scale: [0.5, 1, 1]
+  look: {mesh: cube, color: '#5d6675'}
+  body: {type: fixed, shape: box, size: [0.5, 1, 1], friction: 0.8}
+  script: brush
+  props: {texture: e8/e8_base1c, classname: patch}
+  tags: [brush, patch]
+- id: light-136
+  pos: [0, 7.75, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-137
+  pos: [-2.75, 26, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: light-138
+  pos: [2.5, 26, -0]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffe9a8'}
+  script: lamp
+  props: {classname: light, targetname: , target: }
+  tags: [lamp, light]
+- id: weapon_crylink-139
+  pos: [-24.4805, 9.25, 10.2578]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_crylink, targetname: , target: }
+  tags: [pickup, weapon_crylink]
+- id: item_cells-140
+  pos: [-24.6328, 9.25, 12.2461]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_cells, targetname: , target: }
+  tags: [pickup, item_cells]
+- id: weapon_crylink-141
+  pos: [23.9883, 9.25, 9.9688]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: weapon_crylink, targetname: , target: }
+  tags: [pickup, weapon_crylink]
+- id: item_cells-142
+  pos: [23.8359, 9.25, 11.957]
+  scale: [0.45, 0.45, 0.45]
+  look: {mesh: sphere, color: '#ffd166'}
+  script: pickup
+  props: {classname: item_cells, targetname: , target: }
+  tags: [pickup, item_cells]
+- id: player
+  prefab: player
+  pos: [-24, 10.2, 14]
+  props: {yaw: 1.5708}
+- id: door-explode
+  prefab: door
+  pos: [-20.8, 10.5, 14]
+- id: crate1
+  prefab: crate
+  pos: [-20.8, 10.1, 15.2]
+- id: crate2
+  prefab: crate
+  pos: [-20.8, 11.05, 15.2]
+- id: crate3
+  prefab: crate
+  pos: [-20.8, 12, 15.2]
+- id: trigger-door
+  pos: [-22.4, 10.45, 14]
+  scale: [1.6, 2.2, 1.6]
+  look: {mesh: cube, color: '#e5484d66'}
+  body: {type: fixed, shape: box, size: [1.6, 2.2, 1.6], sensor: true}
+  script: trigger
+  props: {action: explode, radius: 1.5, force: 16, sound: chime, target: dm17ish-night, classname: trigger_demo, targetname: trigger-door}
+  signals: {fired: [door-explode]}
+  tags: [trigger, demo]
+- id: trigger-chime
+  pos: [-26.2, 10.45, 14]
+  scale: [1.6, 2.2, 1.6]
+  look: {mesh: cube, color: '#e5484d66'}
+  body: {type: fixed, shape: box, size: [1.6, 2.2, 1.6], sensor: true}
+  script: trigger
+  props: {action: sound, radius: 1.5, force: 16, sound: chime, target: dm17ish-night, classname: trigger_demo, targetname: trigger-chime}
+  signals: {}
+  tags: [trigger, demo]
+- id: trigger-scene
+  pos: [-24, 10.45, 11]
+  scale: [1.6, 2.2, 1.6]
+  look: {mesh: cube, color: '#e5484d66'}
+  body: {type: fixed, shape: box, size: [1.6, 2.2, 1.6], sensor: true}
+  script: trigger
+  props: {action: scene, radius: 1.5, force: 16, sound: chime, target: dm17ish-night, classname: trigger_demo, targetname: trigger-scene}
+  signals: {}
+  tags: [trigger, demo]

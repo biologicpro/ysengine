@@ -9,6 +9,18 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- **`games/hammer-map`**: Hammer/Worldcraft `.map` support by
+  conversion - `tools/map2scene.py` turns a Quake-format brush map
+  into an editable scene (hull colliders, scripted entities), shown
+  on a real OpenArena map with event triggers (exploding door,
+  sound, scene change).
+
+- **`games/portals`**: a 10-level first-person portal game whose
+  levels are editable scenes (portal panels, cubes, buttons, doors,
+  hazards, moving platforms, turrets as entities with attached
+  scripts and signal connections), for validating the scene editor
+  on a complex 3D game.
+
 - **Signal connections are checked**: `script-check` and the editor's
   **Check scripts** now name signal connections whose name the script
   does not declare in its `"signals"` list (a script declaring none may

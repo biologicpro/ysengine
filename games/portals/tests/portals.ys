@@ -1,0 +1,78 @@
+# Portals tests: run with `gay test games/portals`.
+# Covers the portal transform (momentum), placement validity, the
+# button -> signal -> door chain, cube teleport, level progression
+# and that all 10 editable scenes load with a clean script-check.
+
+s0 =: test-init(7)
+
+# Every level loads, has a player and an exit, scripts check clean.
+loaded =: mapv(fn([n] engine-split(start-level(s0 n)).0) range(1 11))
+counts =: mapv(fn([s] count(get(s "entities"))) loaded)
+checks =: mapv(script-check loaded)
+has-player =: mapv(fn([s] boolean(scene-entity(s "player"))) loaded)
+has-exit =: mapv(fn([s] boolean(scene-entity(s "exit"))) loaded)
+
+# Momentum: falling down into a floor portal exits a wall portal
+# horizontally at the same speed; walking into a wall portal exits
+# the opposite wall still walking forward.
+floor-portal =: hash-map("pos" [0 0 0] "normal" [0 1 0])
+wall-portal =: hash-map("pos" [0 2 5] "normal" [0 0 -1])
+fling =: portal-transform-vec(floor-portal wall-portal [0 -9 0])
+south =: hash-map("pos" [0 1.6 0.4] "normal" [0 0 1])
+north =: hash-map("pos" [0 1.6 -0.4] "normal" [0 0 -1])
+walk =: portal-transform-vec(south north [0 0 -3])
+point =: portal-transform-point(south north [0.3 1.8 0.4])
+
+# Placement: level 3, look north at the divider's white panel.
+l3 =: nth(loaded 2)
+aimed =: assoc(l3 "player-pos" [3.5 0.95 5] "yaw" 0 "pitch" -0.05)
+placed =: try-place-portal(aimed "blue")
+# Aiming at a plain wall (west wall, yaw -90deg) is refused.
+walled =: try-place-portal(assoc(l3 "player-pos" [0 0.95 5] "yaw" 3.14 "pitch" 0) "blue")
+
+# Teleport: level 2's pre-placed pair carries the player through.
+l2 =: nth(loaded 1)
+entering =: assoc(l2 "player-pos" [-3 1.6 0.8] "vel" [0 0 -3] "cool" {})
+through =: teleport-all(entering)
+
+# Cube teleport: a cube falling at the blue portal exits orange.
+cube-in =: assoc(l2 "player-pos" [0 0.95 6] "vel" [0 0 0] "cool" {})
+cube-fx =: teleport-body(cube-in "cube1" [-3 1.6 0.8] [0 0 -4])
+
+# Button -> signal -> door on level 5: stand the player on the button.
+l5 =: nth(loaded 4)
+on-button =: assoc(l5 "player-pos" [-4 0.95 0])
+pressed =: test-run(on-button repeat(5 {}))
+opened =: test-run(pressed repeat(120 {}))
+
+# Exit advances the level; level 10's exit wins.
+at-exit =: assoc(s0 "player-pos" get(scene-entity(s0 "exit") "pos"))
+advanced =: test-step(at-exit {})
+l10 =: nth(loaded 9)
+at-final =: assoc(l10 "player-pos" get(scene-entity(l10 "exit") "pos"))
+won =: test-step(at-final {})
+
+# Level keys jump straight to a level for testing.
+jumped =: test-step(s0 {"pressed" ["7"]})
+
+=>: check(
+  expect("the registry is in the state for the editor"
+    get-in(s0 ["scripts" "names"])
+    ["button" "cube" "door" "exit" "hazard" "mover" "player" "portal" "portal-surface" "sign" "turret"])
+  expect("entity counts" counts [14 15 15 15 17 17 16 21 25 28])
+  expect("script-check is clean on every level" checks repeat(10 []))
+  expect("every level has a player" has-player repeat(10 true))
+  expect("every level has an exit" has-exit repeat(10 true))
+  near("fling" fling [0 0 -9])
+  near("walk" walk [0 0 -3])
+  near("point" point [0.3 1.8 -0.4])
+  near("blue portal z" get-in(placed ["portals" "blue" "pos" 2]) 0.46)
+  expect("plain wall refuses a portal" get-in(walled ["portals" "blue"]) nil)
+  expect("teleported north" (get-in(through.0 ["player-pos" 2]) < -0.5) true)
+  expect("momentum kept" (get-in(through.0 ["vel" 2]) < -2.5) true)
+  expect("cube teleport fx" count(cube-fx.1) 1)
+  expect("button press opens the door" get-in(pressed ["doors" "door1" "open"]) true)
+  expect("door slides up" (get-in(opened ["entities" "door1" "pos" 1]) > 2.8) true)
+  expect("exit advances to level 2" advanced.level 2)
+  expect("final exit wins" won.won true)
+  expect("number keys jump levels" jumped.level 7))

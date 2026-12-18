@@ -1,0 +1,46 @@
+# Hammer-map tests: run with `gay test games/hammer-map`.
+# The .map parser, the converted real map, and the event triggers
+# (exploding door + sound, chime, scene change).
+
+sample =: str(
+  "{\n\"classname\" \"worldspawn\"\n"
+  "{\n( 0 0 0 ) ( 64 0 0 ) ( 0 64 0 ) e8/floor 0 0 0 1 1\n"
+  "( 0 0 64 ) ( 0 64 64 ) ( 64 0 64 ) e8/floor 0 0 0 1 1\n}\n}\n"
+  "{\n\"classname\" \"info_player_deathmatch\"\n\"origin\" \"32 32 32\"\n}\n"
+  "{\n\"classname\" \"trigger_multiple\"\n\"targetname\" \"door1\"\n\"target\" \"door2\"\n}\n")
+parsed =: parse-map(sample)
+
+s0 =: test-init(7)
+entities =: get(s0 "entities")
+brushes =: scene-find(s0 "brush")
+triggers =: scene-find(s0 "trigger")
+night =: engine-split(load-scene(s0 "dm17ish-night")).0
+
+# Walk into each demo trigger: place the player on it and step.
+door-trig =: scene-entity(s0 "trigger-door")
+exploded =: test-step(assoc(s0 "player-pos" door-trig.pos) {})
+chime-trig =: scene-entity(s0 "trigger-chime")
+chimed =: test-effects(assoc(s0 "player-pos" chime-trig.pos) {})
+scene-trig =: scene-entity(s0 "trigger-scene")
+changed =: test-step(assoc(s0 "player-pos" scene-trig.pos) {})
+
+=>: check(
+  expect("parser counts entities" get(parsed "entities") 3)
+  expect("parser reads classnames" get(parsed "classnames")
+    ["worldspawn" "info_player_deathmatch" "trigger_multiple"])
+  expect("parser counts brush planes" get(parsed "planes") 2)
+  expect("parser reads target/targetname" get-in(parsed ["keyvalues" "target"]) "door2")
+  expect("registry is in the state for the editor"
+    get-in(s0 ["scripts" "names"])
+    ["brush" "crate" "door" "lamp" "marker" "pickup" "player" "spawn" "trigger"])
+  expect("converted map entity count" count(entities) 407)
+  expect("brush + patch entities (trigger brushes tagged trigger)" count(brushes) 241)
+  truthy("demo and map triggers exist" fn([n] (n >= 20)) count(triggers))
+  expect("script-check is clean" script-check(s0) [])
+  expect("night scene loads" get(night "scene-name") "dm17ish-night")
+  expect("night script-check is clean" script-check(night) [])
+  expect("door trigger explodes" get(exploded "message") "The door exploded!")
+  truthy("explosion is showing" fn([b] boolean(b)) get(exploded "explosion"))
+  truthy("chime trigger plays a sound"
+    fn([fxs] some(fn([f] (get(f "sound") == "chime")) fxs)) chimed)
+  expect("scene trigger changes scene" get(changed "scene-name") "dm17ish-night"))
