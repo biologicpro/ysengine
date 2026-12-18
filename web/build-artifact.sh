@@ -20,7 +20,7 @@ for a in "$@"; do
   esac
 done
 # The engine's module and the physics; the REPL's games need both.
-scripts/build-web.sh
+bash scripts/build-web.sh
 out=out/artifact
 [ "$site" = 0 ] || out=out/site-repl
 rm -rf "$out" && mkdir -p "$out/src"
