@@ -1,0 +1,54 @@
+!ys-0
+# Flat icon toolbar, daisyUI-style theme tokens, and panel
+# collapse/pin/lock (src/24-icons.ys, src/26-ui.ys).
+
+s0 =: test-init(1)
+s1 =: test-step(s0 {})
+
+defn click(s x y):
+  test-step(s {"mouse" {"x" x "y" y "pressed" true "released" true}})
+
+# Toolbar geometry: x starts at 12, tools at 172 (36 apart), gizmo at 432.
+physics =: click(s1 260 24)
+rotate =: click(s1 (+ 12 168 (* count(ed-tools-for(s1)) 36) 52) 24)
+select =: click(physics 188 24)
+
+# Panel state transitions.
+collapsed =: ed-panel-set(s1 "right" "open" false)
+pinned =: ed-panel-set(collapsed "right" "pin" true)
+pin-refuses =: ed-panel-set(pinned "right" "open" false)
+locked =: ed-panel-set(s1 "entities" "lock" true)
+lock-refuses =: ed-panel-set(locked "entities" "open" false)
+lock-refuses-pin =: ed-panel-set(locked "entities" "pin" true)
+unlocked =: ed-panel-set(locked "entities" "lock" false)
+both-left =: ed-panel-set(ed-panel-set(s1 "scenes" "open" false) "entities" "open" false)
+
+lay-open =: ed-layout-for(s1)
+lay-right =: ed-layout-for(collapsed)
+lay-left =: ed-layout-for(both-left)
+
+texts =: \(set(keep(\(get(_ "text")) flatten(test-view(_)))))
+
+=>: check(
+  expect("every tool has an icon" filter(fn([t] not(get(ED-ICONS ed-tool-icon(t)))) ed-tools-for(s1)) [] )
+  expect("every gizmo mode has an icon" every?(\(get(ED-ICONS second(_))) ED-GIZMO-ICONS) true)
+  expect("tooltips name the shortcut" ed-tool-tip("3d") "3D tool - gizmo and orbit camera")
+  expect("gizmo tooltip" nth(nth(ED-GIZMO-ICONS 1) 2) "Rotate gizmo (E)")
+  expect("clicking the physics icon picks the tool" physics.tool "physics")
+  expect("clicking select picks it back" select.tool "select")
+  expect("clicking rotate picks 3d + rotate" vector(rotate.tool get(ed-3d-view(rotate) "mode")) ["3d" "rotate"])
+  expect("no tool dropdown text" contains?(texts(s1) "physics") false)
+  expect("dark tokens" vector(ed-token({} "base-100") ed-token({} "primary") ed-token({} "accent")) ["#1d232a" "#793ef9" "#37cdbe"])
+  expect("light tokens" ed-token({"theme" "light"} "base-100") "#ffffff")
+  expect("theme maps tokens to ui keys" vector(get(ed-ui-theme({}) "accent") get(ed-ui-theme({}) "field") get(ed-ui-theme({}) "panel")) ["#793ef9" "#15191e" "#191e24"])
+  expect("spacing scale" vector(ED-SPACE.xs ED-SPACE.md ED-SPACE.xl) [4 12 24])
+  expect("collapse closes" ed-panel-open?(collapsed "right") false)
+  expect("collapse persists in prefs" get-in(collapsed ["prefs" "panels" "right" "open"]) false)
+  expect("pin reopens" ed-panel-open?(pinned "right") true)
+  expect("pin refuses collapse" ed-panel-open?(pin-refuses "right") true)
+  expect("lock refuses collapse" ed-panel-open?(lock-refuses "entities") true)
+  expect("lock refuses pin" get(ed-panel(lock-refuses-pin "entities") "pin") false)
+  expect("unlock works" ed-panel-locked?(unlocked "entities") false)
+  expect("collapsed right is a rail" lay-right.right.2 RAIL)
+  expect("collapsed right widens the view" (> lay-right.view.2 lay-open.view.2) true)
+  expect("both left collapsed is a rail" lay-left.left.2 RAIL))

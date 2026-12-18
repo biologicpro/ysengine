@@ -111,6 +111,7 @@ defn ed-frame(ui s in lay):
   ui =: ed-left(ui s lay.left)
   ui =:
     cond:
+      not(ed-panel-open?(s "right")): ed-panel-rail(ui s "right" lay.right "Inspector")
       ed-tool-has?(s "panel"): ed-tool-call(s "panel" [ui s lay.right] ui)
       (s.mode == "play"): ed-live-inspector(ui s lay.right)
       else: ed-inspector(ui s lay.right)
@@ -157,6 +158,9 @@ defn ed-pick-scene(s name):
 # What the inspector's fields reported. Each field's changes while the
 # mouse is held (a drag) are one undo step.
 defn ed-inspector-edits(s ui):
+  =>: if(ed-panel-locked?(s "right") vector(s []) ed-inspector-edits-1(s ui))
+
+defn ed-inspector-edits-1(s ui):
   id =: s.sel
   doc =: ed-doc(s)
   e =: id && doc && ed-entity(s.scene doc id)
@@ -304,11 +308,15 @@ defn ed-commands(s ui in lay):
       (redo? && ed-tl-can-redo?(s)): ed-tl-redo(s)
       (redo? && s.hist): assoc(s "hist" undo-redo(s.hist))
       else: s
-  s =: if(ui-changed?(ui "snap") merge(s {"snap" ui-value(ui "snap" false) "prefs" assoc(ed-prefs(s) "snap" ui-value(ui "snap" false))}) s)
-  s =: if(ui-changed?(ui "cam-overlay") assoc(s "cam-overlay" ui-value(ui "cam-overlay" true)) s)
+  s =: if(ui-clicked?(ui "snap") merge(s {"snap" not(boolean(s.snap)) "prefs" assoc(ed-prefs(s) "snap" not(boolean(s.snap)))}) s)
+  s =: if(ui-clicked?(ui "cam-overlay") assoc(s "cam-overlay" not(get(s "cam-overlay" true))) s)
+  # Flat icon toolbar: tool and gizmo buttons, panel chrome (26-ui.ys).
+  s =: ed-panel-commands(s ui)
+  s =: reduce(fn([st t] if(ui-clicked?(ui str("tool-" t)) ed-pick-tool-name(st t) st)) s ed-tools-for(s))
+  s =: reduce(fn([st g] if((ui-clicked?(ui str("gizmo-" first(g))) || ui-clicked?(ui str("gizmo2-" first(g))))
+        ed-3d-view-set(assoc(st "tool" "3d") {"mode" first(g)}) st)) s ED-GIZMO-ICONS)
   s =: if(ui-changed?(ui "grid-size") merge(s {"grid" max(1 clojure::math/round(double(ui-value(ui "grid-size" 8)))) "prefs" assoc(ed-prefs(s) "grid" max(1 clojure::math/round(double(ui-value(ui "grid-size" 8)))))}) s)
   s =: if(ui-changed?(ui "add-what") assoc(s "add" ui-value(ui "add-what" 0)) s)
-  s =: if(ui-changed?(ui "tool") ed-pick-tool(s ui-value(ui "tool" 0)) s)
   s =: if((ui-clicked?(ui "add") && s.hist) ed-add-entity(s lay) s)
   s =: if((sel? && (ui-clicked?(ui "dup") || get(keys "duplicate"))) ed-duplicate-sels(s) s)
   # With a timeline key, event or track selected, delete deletes that.
@@ -317,13 +325,13 @@ defn ed-commands(s ui in lay):
   s =: if((sel? && (ui-clicked?(ui "del") || (get(keys "delete") && not(tl-del?)))) ed-delete-sels(s) s)
   s =: if(get(keys "cancel") merge(s {"sel" nil "id-draft" nil "tags-draft" nil}) s)
   s =: ed-filter-edits(s ui in)
-  s =: if(ui-changed?(ui "ent-list") ed-tree-select(s ui-value(ui "ent-list" [])) s)
+  s =: if((ui-changed?(ui "ent-list") && not(ed-panel-locked?(s "entities"))) ed-tree-select(s ui-value(ui "ent-list" [])) s)
   drop =: ui-dropped(ui "ent-list")
   s =: if(drop ed-tree-drop(s ui drop) s)
   picks =: ed-select-commands(s ui in keys)
   s =: picks.0
   s =: if((get-in(in ["mouse" "released"]) && s.hist) ed-tl-seal(assoc(s "hist" undo-seal(s.hist))) s)
-  scene =: if(ui-changed?(ui "scene-list") ed-pick-scene(s first(ui-value(ui "scene-list" []))) vector(s []))
+  scene =: if((ui-changed?(ui "scene-list") && not(ed-panel-locked?(s "scenes"))) ed-pick-scene(s first(ui-value(ui "scene-list" []))) vector(s []))
   s =: scene.0
   # The Code tool takes ctrl+s for the file it shows (54-code.ys), and the
   # Input tool for input.yaml (56-input.ys).

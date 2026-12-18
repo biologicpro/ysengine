@@ -48,8 +48,20 @@ with the command's reply.
 
 ## Using it
 
-- **Aa** (the toolbar's right end): zoom the whole editor (100% to 200%) and switch
-  to a high-contrast theme. The choice is yours, not the folder's: it is kept in the
+- **Toolbar**: flat icon buttons (Lucide icons, ISC; see
+  `editor/THIRD-PARTY-ICONS.md`), one click per tool and gizmo mode
+  (move/rotate/scale), active highlighted; hover for the name and
+  shortcut. The design language follows daisyUI: semantic tokens
+  (base-100/200/300, primary, accent, neutral, info/success/warning/
+  error), one spacing scale, dark by default with a light theme.
+- **Panels** (Scenes, Entities, Inspector): the header's icon buttons
+  collapse the panel (edge panels fold to a slim rail, widening the
+  view), pin it (pinned panels stay open and refuse to collapse), and
+  lock it (locked panels are read-only: no edits or selection changes
+  from them, and their fold/pin state is frozen). The state is kept in
+  the editor's save slot.
+- **Palette** (the toolbar's right end): theme (dark/light), zoom the
+  whole editor (100% to 200%) and switch to a high-contrast theme. The choice is yours, not the folder's: it is kept in the
   editor's own save slot and comes back next time (see
   [accessibility](accessibility.md#in-the-editor)). Its **Third-party notices** lists
   everything the engine ships (its plugins, crates and fonts) with their licences and
@@ -183,7 +195,7 @@ with the command's reply.
   tools line up wherever the camera is. A camera the game keeps elsewhere, or
   a turned one, still shows as the game draws it. Play shows the game through
   its own camera.
-- **3D tool** (Tool menu: `3d`), for scenes whose entities have `[x y z]`
+- **3D tool** (toolbar icon: `3d`), for scenes whose entities have `[x y z]`
   positions (games/cubes, games/scriptyard): opening such a scene turns it
   on by itself, with the first 3D entity selected and its gizmo showing.
   The view shows the game through
@@ -225,7 +237,7 @@ with the command's reply.
 
 ## Assets and prefabs
 
-Pick **assets** in the toolbar's Tool menu. The right panel then shows the
+Pick **assets** in the toolbar. The right panel then shows the
 game's files in place of the inspector (clicking and dragging in the view
 still selects and moves things):
 
@@ -489,7 +501,7 @@ leaving or reloading the page with unsaved work shows the browser's own
 
 ### Tiles
 
-Pick **tiles** in the toolbar's Tool menu to paint the scene's tilemap layers
+Pick **tiles** in the toolbar to paint the scene's tilemap layers
 (`layers` entries with `tilemap:`, see [scene files](prelude/scene.md)); the
 right panel becomes the tile panel:
 
@@ -564,7 +576,7 @@ before it is saved.
 
 ### Physics tool
 
-Pick **physics** in the Tool menu (the toolbar's right end) to see and edit
+Pick **physics** in the toolbar (the toolbar's right end) to see and edit
 colliders and joints. Every entity's collider (its `body`, merged with its
 prefab's) is drawn over the view: blue for dynamic, grey for fixed, purple for
 kinematic, green for character bodies, faint for sensors. Orange dots and lines
@@ -711,7 +723,7 @@ Timeline panel shows that effect's cues in place of a clip ([VFX](vfx.md)):
 
 ## Code
 
-Pick **code** in the Tool menu to edit the game's YAMLScript: `main.ys` and
+Pick **code** in the toolbar to edit the game's YAMLScript: `main.ys` and
 `src/*.ys`. The view keeps the top of the window and the code takes the rest,
 in a mono text area with line numbers (shift+wheel scrolls long lines
 sideways). The right panel lists the files (switching asks you to
@@ -827,7 +839,7 @@ The Profile tab has four views:
 
 ## Input
 
-Pick **input** in the Tool menu to edit the game's input actions file,
+Pick **input** in the toolbar to edit the game's input actions file,
 `input.yaml` at its root (see [input actions](prelude/input.md#the-input-actions-file)).
 The right panel lists every action the game gets from `input-binds`: the
 file's, and the `default-actions` it doesn't change, marked **(default)**.
@@ -860,7 +872,7 @@ kept as they are; the tool doesn't place them yet.
 
 ## Packages
 
-Pick **packages** in the Tool menu to see the game's plugins: each one's
+Pick **packages** in the toolbar to see the game's plugins: each one's
 version, where it came from and whether its files were changed since
 [`gay pkg`](plugins.md#packages) installed it (a folder you made
 yourself says so). **Update** fetches a package's newest version from its
@@ -878,7 +890,7 @@ add --editor`: see [Editor tools](plugins.md#editor-tools).
 
 ## Cartridge
 
-Pick **cartridge** in the Tool menu to export the open scene and every file
+Pick **cartridge** in the toolbar to export the open scene and every file
 it uses as one [cartridge](cartridges.md) (`carts/<name>.gay`), for a shell
 game to list and play: give it a title, an author and a line about it, press
 **Export cartridge**, then **Save a copy...** to put the file elsewhere. It

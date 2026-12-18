@@ -9,6 +9,13 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
 
 ## Unreleased
 
+- **Editor UI redesign**: a flat icon toolbar (Lucide, ISC) with
+  tooltips replaces the Tool dropdown and text buttons; a daisyUI-style
+  semantic-token theme (dark default, light optional, high contrast
+  kept) with one spacing scale styles toolbar, panels, inspector and
+  dialogs; Scenes/Entities/Inspector panels collapse (to a rail), pin
+  (stay open) and lock (read-only), persisted in editor prefs.
+
 - **`games/hammer-map`**: Hammer/Worldcraft `.map` support by
   conversion - `tools/map2scene.py` turns a Quake-format brush map
   into an editable scene (hull colliders, scripted entities), shown

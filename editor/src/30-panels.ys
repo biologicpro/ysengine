@@ -11,11 +11,12 @@ defn ed-3d-scene?(s):
 # inspector and the status bar. Each takes and returns the ui; what the
 # widgets reported is read after ui-end (see main.ys).
 
-TOP =: 40
-LEFT =: 220
-RIGHT =: 300
-BOTTOM =: 26
-ROWH =: 34
+TOP =: 48
+LEFT =: 232
+RIGHT =: 312
+RAIL =: 44
+BOTTOM =: 28
+ROWH =: 36
 LABELW =: 64
 # The inspector's reset buttons. DIM (labels) and GREY (values from a
 # prefab) name theme colors, so they follow the high-contrast theme.
@@ -31,9 +32,23 @@ defn ed-layout(w h)::
   status:: vector(0 (h - BOTTOM) w BOTTOM)
   view:: vector(LEFT TOP (w - LEFT - RIGHT) (h - TOP - BOTTOM))
 
+# The layout for s: collapsed edge panels fold to a rail (26-ui.ys),
+# giving the view the room; pinned panels never fold.
+defn ed-layout-for(s):
+  w =: s.screen.0
+  h =: s.screen.1
+  lw =: if((ed-panel-open?(s "scenes") || ed-panel-open?(s "entities")) LEFT RAIL)
+  rw =: if(ed-panel-open?(s "right") RIGHT RAIL)
+  =>: hash-map(
+    "top" vector(0 0 w TOP)
+    "left" vector(0 TOP lw (- h TOP BOTTOM))
+    "right" vector((- w rw) TOP rw (- h TOP BOTTOM))
+    "status" vector(0 (- h BOTTOM) w BOTTOM)
+    "view" vector(lw TOP (- w lw rw) (- h TOP BOTTOM)))
+
 # The layout as the current tool has it (its layout hook may split the view).
 defn ed-lay(s):
-  lay =: ed-tl-layout(s ed-layout(s.screen.0 s.screen.1))
+  lay =: ed-tl-layout(s ed-layout-for(s))
   =>: ed-tool-call(s "layout" [s lay] lay)
 
 defn ed-add-items(s): vec(concat(["plain box" "light"] get(s "prefab-names" [])))
@@ -67,53 +82,103 @@ defn ed-movie-note(mv):
 defn ed-toolbar(ui s r):
   ed-prefs-button: ed-toolbar-items(ui s r) s r
 
+# Flat icon toolbar: one click per tool/mode, icon + tooltip (name and
+# shortcut), active in primary. Groups separated by a divider.
+defn ed-tool-btn(ui s x y i):
+  t =: nth(ed-tools-for(s) i)
+  =>: ed-icon-btn(ui str("tool-" t) vector((+ x (* i 36)) y 32 32)
+    ed-tool-icon(t) ed-tool-tip(t) (get(s "tool" "select") == t) false)
+
+defn ed-tool-btns(ui s x y):
+  reduce: fn([u i] ed-tool-btn(u s x y i)) ui range(count(ed-tools-for(s)))
+
+defn ed-gizmo-btn(ui s x y prefix i):
+  g =: nth(ED-GIZMO-ICONS i)
+  mode =: get(ed-3d-view(s) "mode" "move")
+  =>: ed-icon-btn(ui str(prefix first(g)) vector((+ x (* i 36)) y 32 32)
+    second(g) nth(g 2) ((mode == first(g)) && ((get(s "tool") == "3d") || (prefix == "gizmo2-"))) false)
+
+defn ed-gizmo-btns(ui s x y prefix):
+  reduce: fn([u i] ed-gizmo-btn(u s x y prefix i)) ui range(3)
+
+defn ed-divider(ui x y):
+  ui-draw(ui hash-map("rect" vector(x (+ y 4) 1 24) "color" ui-impl-color(ui "divider")))
+
 defn ed-toolbar-items(ui s r):
-  x =: r.0 + 8
-  y =: r.1 + 6
+  x =: (+ r.0 ED-SPACE.md)
+  y =: (+ r.1 8)
   dirty =: s.hist && undo-dirty?(s.hist)
-  # A gay-server app has no game to play here (gay-server dev runs it).
-  ui =: ui-button(ui "play" [x y 70 28] if((s.mode == "play") "Stop" "Play") {"disabled" boolean(get(s "server-app"))})
+  ui =: ui-draw(ui hash-map("rect" r "color" ui-impl-color(ui "panel")))
+  ui =: ed-icon-btn(ui "play" vector(x y 32 32)
+    if((s.mode == "play") "stop" "play")
+    if((s.mode == "play") "Stop" "Play") (s.mode == "play") boolean(get(s "server-app")))
   if (s.mode == "play"):
-    then: ed-toolbar-play(ui s x y)
+    then: ed-toolbar-play(ui s x (- y 2))
     else:
-      ui =: ui-button(ui "save" [(x + 78) y 70 28] if(dirty "Save*" "Save"))
-      # Undo and Redo also take back timeline edits (45-timeline.ys), and a
-      # tool's own (its take-back hook, 25-tools.ys).
-      ui =: ui-button(ui "undo" [(x + 156) y 64 28] "Undo" {"disabled" not((s.hist && undo-can-undo?(s.hist)) || ed-tl-can-undo?(s) || ed-input-can-undo?(s) || ed-tool-can-take-back?(s false))})
-      ui =: ui-button(ui "redo" [(x + 228) y 64 28] "Redo" {"disabled" not((s.hist && undo-can-redo?(s.hist)) || ed-tl-can-redo?(s) || ed-input-can-redo?(s) || ed-tool-can-take-back?(s true))})
-      # The grid: shown, and moves snap to it, while on; its cell size.
-      ui =: ui-toggle(ui "snap" [(x + 300) y 70 28] "Grid" boolean(s.snap))
-      ui =: ui-tooltip(ui "snap-tip" [(x + 300) y 70 28] "Show the grid; moves snap to it")
-      ui =: ui-number(ui "grid-size" [(x + 374) y 64 28] get(s "grid" 8) {"min" 1 "step" 1 "decimals" 0})
-      ui =: ui-dropdown(ui "add-what" [(x + 446) y 150 28] ed-add-items(s) get(s "add" 0))
-      ui =: ui-button(ui "add" [(x + 604) y 60 28] "Add" {"disabled" nil?(s.hist)})
-      # The Tool menu, once there is more than the Select tool (25-tools.ys).
-      ui =: if((count(ed-tools-for(s)) > 1) ui-dropdown(ui "tool" [(x + 676) y 130 28] ed-tools-for(s) ed-tool-index(s)) ui)
-      # The Timeline panel along the bottom (45-timeline.ys).
-      ui =: ui-toggle(ui "tl-open" [(x + 814) y 100 28] "Timeline" boolean(get(ed-tl(s) "open")))
-      ui =: ui-tooltip(ui "tl-open-tip" [(x + 814) y 100 28] "Animate entities with timeline clips (animations/)")
-      # The scene camera's overlay over the view (41-camera.ys).
-      ui =: ui-toggle(ui "cam-overlay" [(x + 922) y 96 28] "Camera" boolean(get(s "cam-overlay" true)))
-      =>: ui-tooltip(ui "cam-overlay-tip" [(x + 922) y 96 28] "Show the scene camera (its view, drag zone and limits)")
+      ui =: ed-icon-btn(ui "save" vector((+ x 40) y 32 32) "save"
+        if(dirty "Save (unsaved changes)" "Save") dirty false)
+      ui =: ed-icon-btn(ui "undo" vector((+ x 76) y 32 32) "undo" "Undo (ctrl+z)" false
+        not((s.hist && undo-can-undo?(s.hist)) || ed-tl-can-undo?(s) || ed-input-can-undo?(s) || ed-tool-can-take-back?(s false)))
+      ui =: ed-icon-btn(ui "redo" vector((+ x 112) y 32 32) "redo" "Redo (ctrl+shift+z)" false
+        not((s.hist && undo-can-redo?(s.hist)) || ed-tl-can-redo?(s) || ed-input-can-redo?(s) || ed-tool-can-take-back?(s true)))
+      ui =: ed-divider(ui (+ x 152) y)
+      ui =: ed-tool-btns(ui s (+ x 160) y)
+      gx =: (+ x 168 (* count(ed-tools-for(s)) 36))
+      ui =: ed-divider(ui (- gx 8) y)
+      ui =: ed-gizmo-btns(ui s gx y "gizmo-")
+      ax =: (+ gx 116)
+      ui =: ed-divider(ui (- ax 8) y)
+      ui =: ed-icon-btn(ui "snap" vector(ax y 32 32) "grid"
+        "Grid snap - show the grid; moves snap to it" boolean(s.snap) false)
+      ui =: ui-number(ui "grid-size" vector((+ ax 36) (+ y 2) 56 28) get(s "grid" 8) {"min" 1 "step" 1 "decimals" 0})
+      ui =: ui-dropdown(ui "add-what" vector((+ ax 100) (+ y 2) 130 28) ed-add-items(s) get(s "add" 0))
+      ui =: ed-icon-btn(ui "add" vector((+ ax 234) y 32 32) "add" "Add entity" false nil?(s.hist))
+      ui =: ed-icon-btn(ui "tl-open" vector((+ ax 274) y 32 32) "timeline"
+        "Timeline - animate entities with clips" boolean(get(ed-tl(s) "open")) false)
+      =>: ed-icon-btn(ui "cam-overlay" vector((+ ax 310) y 32 32) "camera"
+        "Camera overlay - scene camera view and limits" boolean(get(s "cam-overlay" true)) false)
 
 defn ed-left(ui s r):
-  halves =: ui-cut(r "top" 184)
-  ui =: ui-panel(ui "scenes-panel" halves.0 "Scenes")
-  names =: mapv(\(get(_ "name")) s.scenes)
-  shown =: if((s.scene && not(some(\(_ == s.scene) names))) conj(names s.scene) names)
-  body =: ui-inset(ui-body(ui "scenes-panel") 4)
-  parts =: ui-cut(body "bottom" 30)
-  ui =: ui-list(ui "scene-list" parts.1 shown if(s.scene vector(s.scene) []))
-  ui =: ed-scene-row(ui s vector(parts.0.0 (parts.0.1 + 4) parts.0.2 26))
+  if not((ed-panel-open?(s "scenes") || ed-panel-open?(s "entities"))):
+    then: ed-panel-rail(ui s "entities" r "Entities")
+    else:
+      sh =:
+        cond:
+          not(ed-panel-open?(s "scenes")): ED-BAR
+          not(ed-panel-open?(s "entities")): (- r.3 ED-BAR)
+          else: 184
+      halves =: ui-cut(r "top" sh)
+      ui =: ed-scenes-panel(ui s halves.0)
+      =>: ed-entities-panel(ui s halves.1)
+
+defn ed-scenes-panel(ui s r):
+  res =: ed-panel-chrome(ui s "scenes" r "Scenes")
+  ui =: res.0
+  body =: res.1
+  if body:
+    then:
+      names =: mapv(\(get(_ "name")) s.scenes)
+      shown =: if((s.scene && not(some(\(_ == s.scene) names))) conj(names s.scene) names)
+      parts =: ui-cut(ui-inset(body ED-SPACE.sm) "bottom" 30)
+      ui =: ui-list(ui "scene-list" parts.1 shown if(s.scene vector(s.scene) []))
+      =>: ed-scene-row(ui s vector(parts.0.0 (+ parts.0.1 4) parts.0.2 26))
+    else: ui
+
+defn ed-entities-panel(ui s r):
   all =: if(s.hist ed-entries(s.scene ed-doc(s)) [])
   ids =: ed-filtered-ids(s all)
   q =: get(s "ent-filter" "")
   title =: if(blank?(q) "Entities" str("Entities (" count(ids) " of " count(all) ")"))
-  ui =: ui-panel(ui "ents-panel" halves.1 title)
-  parts =: ui-cut(ui-inset(ui-body(ui "ents-panel") 4) "top" 32)
-  ui =: ui-text-field(ui "ent-filter" vector(parts.0.0 parts.0.1 parts.0.2 28) q {"placeholder" "filter (ctrl+f)" "max" 60})
-  # A tree by parent (43-tree.ys): drag rows onto another to reparent.
-  =>: ui-tree(ui "ent-list" parts.1 ed-tree-nodes(s ids) ed-sels(s) {"multi" true "drag" true "drop" true})
+  res =: ed-panel-chrome(ui s "entities" r title)
+  ui =: res.0
+  body =: res.1
+  if body:
+    then:
+      parts =: ui-cut(ui-inset(body ED-SPACE.sm) "top" 32)
+      ui =: ui-text-field(ui "ent-filter" vector(parts.0.0 parts.0.1 parts.0.2 28) q {"placeholder" "filter (ctrl+f)" "max" 60})
+      # A tree by parent (43-tree.ys): drag rows onto another to reparent.
+      =>: ui-tree(ui "ent-list" parts.1 ed-tree-nodes(s ids) ed-sels(s) {"multi" true "drag" true "drop" true})
+    else: ui
 
 # ---- the entity filter
 
@@ -166,8 +231,9 @@ defn ed-hint(s):
 # The inspector for the selected entity, in a scroll view: the content is
 # laid out from [0 0] (ed-fields) and scrolls when it is taller than the panel.
 defn ed-inspector(ui s r):
-  ui =: ui-panel(ui "insp-panel" r "Inspector")
-  b =: ui-inset(ui-body(ui "insp-panel") 8)
+  res =: ed-panel-chrome(ui s "right" r "Inspector")
+  ui =: res.0
+  b =: ui-inset(res.1 ED-SPACE.md)
   e =: s.hist && s.sel && ed-entity(s.scene ed-doc(s) s.sel)
   # Recording, it shows the entity as posed at the playhead.
   e =: e && ed-tl-insp-entity(s e)
