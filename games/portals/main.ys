@@ -475,6 +475,8 @@ defn update(s in):
       s =: if(ms.2 try-place-portal(s ms.2) s)
       s =: if(get-in(in ["pressed" "f"]) try-place-portal(s "blue") s)
       s =: if(get-in(in ["pressed" "g"]) try-place-portal(s "orange") s)
+      s =: if(get-in(in ["pressed" "v"])
+        assoc(s "portal-debug" not(get(s "portal-debug"))) s)
       # Scripts (buttons, doors, movers, turrets, hazards), then the
       # player, pickups, portals - effects accumulate in order.
       stepped =: engine-split(script-step(s in))
@@ -507,8 +509,15 @@ defn update(s in):
 
 # ---- view
 
+# Screen-space sample of the other portal's rendered view. The
+# group image is clear (alpha 0) where the virtual camera saw no
+# geometry, so mix over an opaque sky colour and force alpha 1:
+# without this the disc is see-through to the wall behind it and
+# the portal looks like a flat tinted hole, not a window.
 defshader portal-view(uv color):
-  =>: sample(xy / size)
+  c =: sample(xy / size)
+  sky =: vec3(0.35 0.55 0.75)
+  =>: vec4(mix(sky (c.rgb / max(c.a 0.001)) c.a) 1)
 
 defn eye-of(s): vadd(get(s "player-pos" [0 1 0]) [0 0.65 0])
 defn cam-of(s):
@@ -540,19 +549,51 @@ defn portal-disc(s color):
           "color" "#101820" "unlit" true))
       =>: vector(frame inner)
 
-# The view through `color`: the world rendered from a virtual camera
-# at the other portal, into an image the disc shader samples.
-defn portal-view-group(s color):
+# A flat (non-recursive) disc: frame + solid inner, no texture.
+# Inside a portal view the linked portal is drawn this way
+# (recursion depth 1); drawing the textured disc there referenced
+# the other view image before it was rendered that frame.
+defn portal-disc-flat(s color):
+  portal =: get-in(s ["portals" color])
+  if not(portal):
+    then: vector()
+    else: vector(
+      hash-map("mesh" "cylinder" "matrix" portal-matrix(portal 1.24 2.14 0)
+        "color" if((color == "blue") "#35a7ff" "#ff8c2e") "unlit" true)
+      hash-map("mesh" "cylinder" "matrix" portal-matrix(portal 1.08 1.98 0.05)
+        "color" if((color == "blue") "#0d2f4d" "#4d2708") "unlit" true))
+
+# The virtual camera for looking through `color`: the player's eye
+# and facing carried through the pair, up carried too so floor /
+# ceiling exits roll correctly. Near plane is tight so the exit
+# wall does not clip into the view when the eye is close.
+defn portal-view-cam(s color):
   from =: get-in(s ["portals" color])
   to =: get-in(s ["portals" if((color == "blue") "orange" "blue")])
   if (from && to):
     then:
       veye =: portal-transform-point(from to eye-of(s))
       vfwd =: portal-transform-vec(from to forward-of(get(s "yaw") get(s "pitch")))
-      vcam =: assoc(cam3(veye vadd(veye vfwd)) "fov" 72)
-      cmds =: vec(concat(vector(vcam) world-commands(s)
-        portal-disc(s if((color == "blue") "orange" "blue"))))
-      =>: vector(hash-map("group" cmds "into" str("portalview-" color)))
+      vup =: portal-transform-vec(from to [0 1 0])
+      =>: assoc(cam3(veye vadd(veye vfwd)) "fov" 72 "near" 0.05 "up" vup)
+    else: nil
+
+# The view through `color`: the world rendered from the virtual
+# camera at the other portal, into an image the disc shader
+# samples screen-space, so parallax is exact as the player moves.
+# The camera command goes BEFORE the group (docs/drawing.md: a
+# group into an image uses the 3D camera given before it); the
+# main camera command after both groups restores the player's.
+# An opaque sky rect behind the 3D commands keeps the image
+# opaque where no geometry is (see the shader note).
+defn portal-view-group(s color):
+  vcam =: portal-view-cam(s color)
+  if vcam:
+    then:
+      sky =: hash-map("rect" [0 0 W H] "color" "#598cbf")
+      cmds =: vec(concat(vector(sky) world-commands(s)
+        portal-disc-flat(s if((color == "blue") "orange" "blue"))))
+      =>: vector(vcam hash-map("group" cmds "into" str("portalview-" color)))
     else: vector()
 
 defn shot-view(s):
@@ -581,6 +622,11 @@ defn hud(s):
   msg =: get(s "message" "")
   lines =: if((count(msg) > 0)
     conj(lines hash-map("text" msg "x" (W / 2) "y" (H - 64) "size" 1.8 "align" "center" "color" "#ffd166"))
+    lines)
+  lines =: if(get(s "portal-debug")
+    conj(lines hash-map("text" str("portal view blue cam " get(portal-view-cam(s "blue") "camera3d")
+      " -> " get(portal-view-cam(s "blue") "target") " (V hides)")
+      "x" 16 "y" 70 "size" 1.3 "color" "#37e08b"))
     lines)
   lines =: if(get(s "won")
     conj(lines hash-map("text" "ALL 10 LEVELS COMPLETE - R restarts, 1..0 picks a level"

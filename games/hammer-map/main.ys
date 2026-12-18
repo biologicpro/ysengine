@@ -157,6 +157,20 @@ entity-scripts =: hash-map(
 
 # ---- game
 
+# Static brush/patch geometry as ONE instanced meshes command,
+# built once at load: 258 brush entities used to be 258 draw
+# commands rebuilt every frame. Entities stay in the scene (fully
+# editable in the editor); only the game's view batches them.
+# The engine frustum-culls batched items per frame.
+defn static-batch(s):
+  statics =: scene-find(s "brush")
+  flat =: fn([key] vec(apply(concat map(fn([e] get(e key)) statics))))
+  =>: hash-map("batch" hash-map("mesh" "cube" "meshes" flat("pos")
+      "scales" flat("scale")
+      "colors" mapv(fn([e] get-in(e ["look" "color"] "#888888")) statics))
+    "ids" into({} map(fn([e] vector(e.id true)) statics))
+    "count" count(statics))
+
 defn load-scene(s name):
   old =: if(get(s "scene-name") engine-split(scene-despawn(s get(s "scene-name"))) vector(s vector()))
   file =: scene-file(old.0 name)
@@ -167,7 +181,8 @@ defn load-scene(s name):
     "yaw" if(player script-prop(player "yaw") 0) "pitch" 0 "vel" [0 0 0]
     "health" 100 "triggers" {} "taken" {} "explosion" nil
     "player-pos" if(player player.pos [0 2 0])
-    "message" str("Loaded " name " - walk to the red triggers near spawn"))
+    "message" str("Loaded " name " - walk to the red triggers near spawn")
+    "static" static-batch(synced.0))
   =>: apply(fx s2 scene-physics(file) concat(old.1 spawned.1 synced.1))
 
 defn edit-scene(env):
@@ -271,9 +286,13 @@ defn update(s in):
 
 defn view(s):
   eye =: vadd(get(s "player-pos" [0 2 0]) [0 0.65 0])
-  cam =: assoc(cam3(eye vadd(eye forward-of(get(s "yaw") get(s "pitch")))) "fov" 72)
+  cam =: assoc(cam3(eye vadd(eye forward-of(get(s "yaw") get(s "pitch"))))
+    "fov" 72 "far" 220)
   night =: (get(s "scene-name") == "dm17ish-night")
-  drawn =: filter(fn([c] not((get(c "id") == "player"))) scene-draw(s))
+  static =: get(s "static")
+  drawn =: filter(fn([c] not(((get(c "id") == "player")
+    || get(get(static "ids" {}) get(c "id"))))) scene-draw(s))
+  drawn =: if(static conj(vec(drawn) get(static "batch")) drawn)
   boom =: get(s "explosion")
   blast =: if(boom
     vector(hash-map("mesh" "sphere" "pos" get(boom "pos")

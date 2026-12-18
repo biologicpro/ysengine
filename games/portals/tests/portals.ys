@@ -70,6 +70,23 @@ dragged =: test-run(aimed [{"pressed" ["mouse-left"]}
 bad-click =: test-run(assoc(l3 "player-pos" [0 0.95 5] "yaw" 3.14 "pitch" 0)
   [{"pressed" ["mouse-left"]} {"released" ["mouse-left"]}])
 
+# See-through view: level 2 has a pre-placed pair. The view must
+# emit, per portal, a virtual camera command BEFORE its group
+# into portalview-<color>, an opaque sky rect inside the group,
+# and no textured disc inside (recursion is flat, depth 1).
+l2-view =: view(l2)
+into-groups =: filter(fn([c] get(c "into")) l2-view)
+blue-group =: first(filter(fn([c] (get(c "into") == "portalview-blue")) l2-view))
+blue-idx =: first(filter(fn([i] (get(nth(l2-view i) "into") == "portalview-blue"))
+  range(0 count(l2-view))))
+cam-before-blue =: nth(l2-view (blue-idx - 1))
+group-textures =: mapv(fn([c] get(c "texture")) get(blue-group "group"))
+group-rects =: filter(fn([c] get(c "rect")) get(blue-group "group"))
+# Virtual camera transform: eye in front of south portal looking
+# north exits north portal still looking north, mirrored point.
+vcam-state =: assoc(l2 "player-pos" [-3 0.95 3] "yaw" 0 "pitch" 0)
+vcam-blue =: portal-view-cam(vcam-state "blue")
+
 
 =>: check(
   expect("the registry is in the state for the editor"
@@ -100,4 +117,13 @@ bad-click =: test-run(assoc(l3 "player-pos" [0 0.95 5] "yaw" 3.14 "pitch" 0)
   truthy("drag pitches" fn([v] (v < -0.05)) get(dragged "pitch"))
   expect("drag does not fire" get-in(dragged ["portals" "blue"]) nil)
   expect("invalid surface feedback" get(bad-click "message") "That surface cannot hold a portal")
-  expect("invalid surface flash" get-in(bad-click ["flash" "ok"]) false))
+  expect("invalid surface flash" get-in(bad-click ["flash" "ok"]) false)
+  expect("both portal views render" count(into-groups) 2)
+  truthy("virtual camera precedes blue group" fn([v] boolean(v)) get(cam-before-blue "camera3d"))
+  expect("portal view has opaque sky" count(group-rects) 1)
+  expect("no recursive texture in portal view"
+    boolean(some(fn([t] (t == "portalview-orange")) group-textures)) false)
+  near("virtual eye behind orange portal x" nth(get(vcam-blue "camera3d") 0) 3)
+  truthy("virtual eye behind orange portal z" fn([v] (v > 0)) nth(get(vcam-blue "camera3d") 2))
+  truthy("virtual camera looks north" fn([v] (v < nth(get(vcam-blue "camera3d") 2)))
+    nth(get(vcam-blue "target") 2)))

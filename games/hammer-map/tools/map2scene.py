@@ -192,7 +192,8 @@ def brush_entity(idx, brush, classname, night):
         'scale': [round(s, 4) for s in size],
         'look': {'mesh': 'cube', 'color': color_for(tex, night)},
         'body': {'type': 'fixed', 'shape': 'hull', 'points': rel, 'friction': 0.8},
-        'script': 'brush',
+        # No script: static geometry must not cost a script-step
+        # call every tick (402 scripted entities made the map slow).
         'props': {'texture': tex, 'classname': classname},
         'tags': ['brush', classname],
     }
@@ -225,7 +226,6 @@ def convert(entities, variant='day'):
                     'look': {'mesh': 'cube', 'color': color_for(patch['texture'], night)},
                     'body': {'type': 'fixed', 'shape': 'box',
                              'size': [round(s,4) for s in size], 'friction': 0.8},
-                    'script': 'brush',
                     'props': {'texture': patch['texture'], 'classname': 'patch'},
                     'tags': ['brush', 'patch']})
                 stats['patches'] += 1
@@ -266,7 +266,9 @@ def convert(entities, variant='day'):
                 'id': f'{classname}-{stats["points"]}', 'pos': pos,
                 'scale': [0.45, 0.45, 0.45],
                 'look': {'mesh': 'sphere', 'color': color},
-                'script': kind,
+                # Only pickups have per-tick logic; lamps/spawns/
+                # markers are data (props/tags), no script.
+                **({'script': kind} if kind == 'pickup' else {}),
                 'props': {'classname': classname,
                           'targetname': keys.get('targetname', ''),
                           'target': keys.get('target', '')},
@@ -322,7 +324,8 @@ def main(argv):
     lines = [f'# Converted from {src.split("/")[-1]} by tools/map2scene.py'
              f' (variant: {variant}).',
              '# Every brush is an editable entity with a hull collider;',
-             '# triggers, spawns, lamps and pickups carry scripts + props.',
+             '# Only triggers/pickups carry scripts; static brushes and markers',
+             '# are script-free data so script-step stays cheap.',
              'physics: {dim: 3, gravity: [0, -9.8, 0]}', 'entities:']
     for e in scene:
         lines += entity_yaml(e)

@@ -34,6 +34,13 @@ dragged-r =: test-run(s0 [{"pressed" ["mouse-right"]}
 locked-turn =: test-step(s0 {"mouse" {"locked" true "dx" 100 "dy" 40}})
 still =: test-step(s0 {"mouse" {"dx" 100}})
 
+# Performance shape: static entities carry no script (script-step
+# only runs triggers/pickups/player/door/crates), and the view
+# batches all static geometry into one meshes command.
+scripted =: filter(fn([e] get(e "script")) vals(entities))
+view-cmds =: view(s0)
+batch-cmds =: filter(fn([c] get(c "meshes")) view-cmds)
+
 
 =>: check(
   expect("parser counts entities" get(parsed "entities") 3)
@@ -59,4 +66,9 @@ still =: test-step(s0 {"mouse" {"dx" 100}})
   truthy("drag pitches" fn([v] (v < -0.05)) get(dragged "pitch"))
   truthy("right drag turns left" fn([v] (v < (get(s0 "yaw") - 0.2))) get(dragged-r "yaw"))
   truthy("locked motion turns yaw" fn([v] (v > (get(s0 "yaw") + 0.2))) get(locked-turn "yaw"))
-  expect("plain motion without drag does not turn" get(still "yaw") get(s0 "yaw")))
+  expect("plain motion without drag does not turn" get(still "yaw") get(s0 "yaw"))
+  truthy("scripted entities are only the live ones" fn([n] (n < 100)) count(scripted))
+  expect("static geometry is one batch" count(batch-cmds) 1)
+  expect("batch holds every brush" get-in(s0 ["static" "count"]) 241)
+  truthy("view commands are far fewer than entities"
+    fn([n] (n < 200)) count(view-cmds)))
