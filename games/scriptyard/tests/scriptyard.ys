@@ -31,6 +31,8 @@ edit-platform =: engine-split(init(assoc(engine-env "seed" 7 "edit" {"scene" "sc
   expect("env.edit loads the edited scene" edit-platform.scene-name "platform")
   truthy("with its mover scripted" some? get-in(edit-platform ["entities" "mover1" "script"]))
   expect("script-check is clean" script-check(back) [])
+  expect("the patrol prefab brings its script" get-in(s0 ["entities" "patrol1" "script"]) "patrol")
+  expect("prefab props merge under the instance override" get-in(s0 ["entities" "patrol1" "props"]) {"speed" 0.6 "span" 2.5})
   truthy("crate bounds come from crate.obj" fn([b] ((abs(first(first(b)) + 0.52) < 0.001) && (abs(first(second(b)) - 0.52) < 0.001) && (second(first(b)) == -0.5))) get(crate-ans "bounds"))
   truthy("crate triangles come with it" fn([n] ((n > 0) && zero?(mod(n 3)))) count(crate-idx))
   truthy("crate positions match its indices" fn([ok] ok) ((count(crate-pos) > 0) && every?(fn([i] (i < quot(count(crate-pos) 3))) crate-idx))))

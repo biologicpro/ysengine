@@ -14,7 +14,7 @@ entity-scripts =: hash-map(
   "door" {"props" {"open" {"type" "boolean" "default" false}
                    "speed" {"type" "number" "default" 1 "min" 0 "max" 4}
                    "mode" {"type" "string" "default" "slide" "options" ["slide" "swing"]}
-                   "offset" {"type" "vector" "default" [0 0]}}}
+                   "offset" {"type" "vector" "default" [0 0]}}
           "signals" ["opened"]
           "spawn" sc-door-spawn "update" sc-door-update "despawn" sc-door-despawn
           "on" {"switched" sc-door-on}}
@@ -44,8 +44,19 @@ sc-empty-conn =: assoc(sc-s0 "entities" {"s" {"id" "s" "script" "switch" "signal
 sc-plain-conn =: assoc(sc-s0 "entities" {"p" {"id" "p" "signals" {"x" ["ghost"]}}})
 sc-bad-vector =: assoc(sc-s0 "entities" {"d" {"id" "d" "script" "door" "props" {"offset" "no"}}})
 
+# Hot reload: the registry gains a script (and a broken one); the next
+# step refreshes s["scripts"] and keeps who has spawned.
+sc-names-before =: script-names()
+entity-scripts =: assoc(entity-scripts "extra" {} "broken" {"props" [] "signals" "x" "update" 3 "on" {"go" 4}})
+sc-hot =: script-step(sc-step2 {})
+sc-broken =: assoc(sc-s0 "entities" {"b" {"id" "b" "script" "broken"}})
+
 =>: check(
-  expect("names" script-names() ["child" "door" "switch"])
+  expect("names" sc-names-before ["child" "door" "switch"])
+  expect("hot reload refreshes the registry in state" get-in(sc-hot ["scripts" "names"]) ["broken" "child" "door" "extra" "switch"])
+  expect("hot reload keeps spawned" count(get-in(sc-hot ["scripts" "spawned"])) count(get-in(sc-step2 ["scripts" "spawned"])))
+  expect("hot reload does not respawn" count(filter(\(clojure::string/starts-with?(_ "spawn")) sc-hot.log)) 3)
+  expect("check names a broken registry group" count(script-check(sc-broken)) 4)
   expect("init puts schemas in state" get-in(sc-init ["scripts" "schemas" "door" "speed" "max"]) 4)
   expect("order parents first then id" script-order(sc-s0) ["door1" "door2" "sw1" "kid"])
   expect("props defaults and clamp" script-props(get(sc-s0.entities "door1")) {"speed" 4 "open" false "mode" "slide" "offset" [0 0]})

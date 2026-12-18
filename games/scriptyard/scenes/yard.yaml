@@ -22,11 +22,9 @@ entities:
   script: switch
   signals: {opened: [door1], closed: [door1]}
 - id: patrol1
+  prefab: patrol-crate
   pos: [2.5, 0.5, 2]
-  look: {mesh: crate}
-  body: {type: kinematic, shape: box, size: [1, 1, 1]}
-  script: patrol
-  props: {speed: 0.6, span: 2}
+  props: {span: 2.5}
 - id: crate1
   pos: [-1, 2.5, 2.5]
   look: {mesh: crate}

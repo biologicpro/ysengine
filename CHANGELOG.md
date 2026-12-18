@@ -20,6 +20,18 @@ Keep an `Unreleased` section at the top; a release renames it to the version and
   "(none)", and a **From** row shows who connects to the selected
   entity. Nothing is rewritten: delivery is as written.
 
+- **Attach-script completeness**: detaching a script now removes its
+  `signals:` too (props stay), and detaching a prefab instance writes
+  `{$delete: true}` over the prefab's script and signals instead of
+  letting them come back. `script-step` refreshes the registry data in
+  `s["scripts"]` every tick, so hot-reloading a renamed or new script,
+  a new prop or changed declared signals shows in the editor's attach
+  menu and inspector without a restart or losing state. `script-check`
+  also names a registry group of the wrong shape. `games/scriptyard`'s
+  patrolling crate is now a prefab (`prefabs/patrol-crate.yaml`)
+  carrying its script and default props, with the instance overriding
+  `span`.
+
 - Editor physics preview runs entity scripts: **Preview** (now in 2D
   scenes too) opens a second hosted copy of the game with the scene as
   written (unsaved edits included), a fixed seed and no input, and

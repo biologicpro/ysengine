@@ -157,8 +157,10 @@ defn ed-script-signals-part-problem(part):
     blank?(second(kv)): str("signal " clojure::string/trim(first(kv)) " connects to nobody (remove it to broadcast)")
     else: nil
 
-# Attach name to entity id (nil detaches), filling the schema's defaults
-# into props so the scene file shows what the script will get.
+# Attach name to entity id, filling the schema's defaults into props
+# so the scene file shows what the script will get. Nil detaches:
+# script and signals go (props stay), writing {$delete: true} over a
+# prefab's script or signals so a prefab instance can detach too.
 defn ed-script-attach(s id name):
   doc =: ed-doc(s)
   e =: ed-entity(s.scene doc id)
@@ -167,8 +169,9 @@ defn ed-script-attach(s id name):
       props =: get(ed-script-merged(s e) "props" {})
       schema =: if(name ed-script-schema(s name) {})
       defaults =: into({} map(fn([k] vector(k get(if(map?(get(schema k)) get(schema k) hash-map("default" get(schema k))) "default"))) keys(schema)))
-      doc2 =: ed-set(s.scene doc id "script" name)
-      doc2 =: if(name ed-set(s.scene doc2 id "props" merge(defaults props)) doc2)
+      pf =: ed-prefab-of(get(s "prefabs" {}) e)
+      doc2 =: ed-set(s.scene doc id "script" if(name name when(contains?(pf "script") ED-DELETE)))
+      doc2 =: if(name ed-set(s.scene doc2 id "props" merge(defaults props)) ed-set(s.scene doc2 id "signals" when(contains?(pf "signals") ED-DELETE)))
       =>: ed-edit(s doc2 if(name str("Attach " name " to " id) str("Detach script from " id)) nil)
     else: s
 

@@ -63,9 +63,10 @@ defn script-signals(name): vec(get(script-of(name) "signals" []))
 # there (not []), so a check can tell "emits undeclared signals" from
 # "declared, and emits none of these". Spawned ids and queued signals
 # already there are kept.
-# Call it in init; hot reload keeps the state, so a changed registry shows
-# up the next time the game starts (or call it again in update: it is cheap
-# and keeps the runtime parts).
+# Call it in init. script-step refreshes it every tick (spawned ids and
+# the queue kept), so a hot-reloaded registry - a renamed script, a new
+# prop, changed signals - shows in the editor without a restart and
+# without losing state.
 defn script-init(s):
   reg =: script-registry()
   old =: get(s "scripts" {})
@@ -76,6 +77,13 @@ defn script-init(s):
     "spawned" get(old "spawned" [])
     "queue" get(old "queue" []))
   =>: assoc(s "scripts" info)
+
+# script-init again when a registry exists, the state as it is when
+# none does (a game may call script-step with nothing scripted).
+defn script-impl-refresh(s):
+  v =: resolve(symbol("entity-scripts"))
+  r =: v && deref(v)
+  =>: if(map?(r) script-init(s) s)
 
 defn script-impl-state(s): get(s "scripts" {})
 
@@ -134,8 +142,21 @@ defn script-impl-check-one(ents reg id):
   probs =: if((some?(name) && not(string?(name))) vector(str("entity " pr-str(id) " - script must be a name, not " pr-str(name))) probs)
   probs =: if((string?(name) && not(known?)) vector(str("entity " pr-str(id) " - no script " pr-str(name) "; scripts are " pr-str(vec(sort(keys(reg)))))) probs)
   probs =: if(known? vec(concat(probs script-impl-check-props(id get(get(reg name) "props" {}) get(e "props" {})))) probs)
+  probs =: if(known? vec(concat(probs script-impl-check-group(id name get(reg name)))) probs)
   declared =: when((known? && boolean(contains?(get(reg name) "signals"))) vec(get(get(reg name) "signals")))
   =>: vec(concat(probs script-impl-check-signals(ents id declared get(e "signals"))))
+
+# A registry group of the wrong shape, named instead of failing later
+# inside a hook call: props/signals/on of the wrong kind, a hook that
+# is not a function.
+defn script-impl-check-group(id name g):
+  probs =: vector()
+  probs =: if((contains?(g "props") && not(map?(get(g "props")))) conj(probs str("entity " pr-str(id) " - script " pr-str(name) " props must be a map of field to schema")) probs)
+  probs =: if((contains?(g "signals") && not(sequential?(get(g "signals")) && every?(string? get(g "signals")))) conj(probs str("entity " pr-str(id) " - script " pr-str(name) " signals must be a list of names")) probs)
+  probs =: vec(concat(probs keep(fn([hook] when((contains?(g hook) && not(fn?(get(g hook)))) str("entity " pr-str(id) " - script " pr-str(name) " hook " pr-str(hook) " is not a function"))) ["spawn" "update" "input" "despawn" "contact"])))
+  on =: get(g "on")
+  probs =: if((contains?(g "on") && not(map?(on))) conj(probs str("entity " pr-str(id) " - script " pr-str(name) " on must be a map of signal to function")) probs)
+  =>: if(map?(on) vec(concat(probs keep(fn([sig] when-not(fn?(get(on sig)) str("entity " pr-str(id) " - script " pr-str(name) " handler for " pr-str(sig) " is not a function"))) sort(keys(on))))) probs)
 
 defn script-impl-check-props(id schema props):
   if map?(props):
@@ -250,7 +271,7 @@ defn script-impl-despawn-one(acc pair in):
 defn script-step:
   (s): script-step(s {})
   (s in):
-    r =: fx-split(script-sync(s in))
+    r =: fx-split(script-sync(script-impl-refresh(s) in))
     acc =: vector(r.0 r.1)
     acc =: reduce(fn([acc id] script-impl-contacts(acc id in)) acc script-order(acc.0))
     acc =: reduce(fn([acc id] script-impl-hook(acc id "input" in)) acc script-order(acc.0))

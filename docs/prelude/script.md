@@ -6,8 +6,10 @@ signals — in this engine's data model: the entity stays a plain map, the
 functions stay in code, and the editor edits the same fields the game
 reads.
 
-A scene entity names its script; a prefab can carry one too, and an
-instance overrides its props like any other field:
+A scene entity names its script; a prefab can carry one too (with its
+default props and connections), and an instance overrides its props
+like any other field - `games/scriptyard`'s `patrol-crate` prefab is
+one:
 
 ```yaml
 # scenes/level1.yaml
@@ -70,7 +72,7 @@ defn update(s in):
 | `script-order(s)` | Scripted entity ids in run order. |
 | `script-props(e)`, `script-prop(e field)` | An entity's props with schema defaults filled in and numbers clamped to range. |
 | `script-names()`, `script-of(name)`, `script-schema(name)`, `script-signals(name)` | The registry, read. An unknown name is an error listing the known ones. |
-| `script-check(s)` | Problems as strings: unknown scripts, props of the wrong type or outside their options, and signal connections that are unknown, dangling, duplicated, to the emitter itself, or to nobody (see Signals). |
+| `script-check(s)` | Problems as strings: unknown scripts, a registry group of the wrong shape (props/signals/`on` of the wrong kind, a hook that is not a function), props of the wrong type or outside their options, and signal connections that are unknown, dangling, duplicated, to the emitter itself, or to nobody (see Signals). |
 
 ## Hooks
 
@@ -106,6 +108,7 @@ what spawn uses for defaults:
 | `type` | `number`, `integer`, `boolean`, `string`, `color` (a colour string), or `vector` (a list of numbers, edited as fields). |
 | `default` | The value when the scene sets none. A bare value instead of a map is a default with no type. |
 | `min`, `max` | Range for numbers: the inspector slider's ends, and spawn clamps to it. |
+| `step` | The inspector number control's step (default 0.1). |
 | `options` | The allowed values; the inspector shows a menu. |
 | `label` | The inspector row's name, when the field name is not it. |
 
@@ -147,13 +150,18 @@ and a menu of the registry's names (read from the hosted game's
 properties as controls, and the signal connections (problems in red,
 incoming connections on the **From** row). Attaching writes
 `script:` (and the schema defaults into `props:`) into the scene file;
-detaching removes `script:` and `signals:` and leaves `props:`.
+detaching removes `script:` and `signals:` and leaves `props:` (over a
+prefab's script or signals it writes `{$delete: true}`, so a prefab
+instance can detach without editing the prefab).
 `gay edit <dir> --cmd '{cmd: attach-script, id: door1, script: door}'`
 does the same from a script, and `{cmd: script-check}` lists problems.
 
 Hot reload keeps the state, so editing a hook in the Code tool changes
-behaviour without losing the world; a renamed or new script appears in
-the attach menu after the game restarts (or the next `script-init`).
+behaviour without losing the world. `script-step` also refreshes the
+registry data in `s["scripts"]` every tick (spawned ids and queued
+signals kept), so a renamed or new script, a new prop or changed
+declared signals appear in the attach menu and inspector without a
+restart.
 
 ## Godot mapping
 
