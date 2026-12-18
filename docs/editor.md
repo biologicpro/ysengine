@@ -184,7 +184,9 @@ with the command's reply.
   a turned one, still shows as the game draws it. Play shows the game through
   its own camera.
 - **3D tool** (Tool menu: `3d`), for scenes whose entities have `[x y z]`
-  positions (games/cubes, games/scriptyard): the view shows the game through
+  positions (games/cubes, games/scriptyard): opening such a scene turns it
+  on by itself, with the first 3D entity selected and its gizmo showing.
+  The view shows the game through
   an orbit camera of the editor's own, over a ground grid with a dot on each
   entity. Right drag orbits (hold it and WASDQE flies - Shift for speed, the
   wheel while held sets how fast), middle drag pans,
